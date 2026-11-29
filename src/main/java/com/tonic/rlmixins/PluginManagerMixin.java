@@ -27,6 +27,7 @@ public class PluginManagerMixin {
         add("net.runelite.client.plugins.crowdsourcing");
         add("net.runelite.client.plugins.twitch");
         add("net.runelite.client.plugins.xtea");
+        add("net.runelite.client.plugins.jagexauth");
     }};
 
     @Insert(
