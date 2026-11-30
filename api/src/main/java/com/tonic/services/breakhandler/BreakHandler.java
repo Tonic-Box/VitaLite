@@ -221,6 +221,14 @@ public class BreakHandler
     }
 
     /**
+     * @return true if at least one plugin is registered with the break handler.
+     */
+    public boolean hasRegisteredSessions()
+    {
+        return !sessions.isEmpty();
+    }
+
+    /**
      * Gets all breaks
      * @return list of all breaks from registered plugins
      */

@@ -16,6 +16,7 @@ import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.WidgetLoaded;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.VarClientID;
 import net.runelite.api.widgets.Widget;
@@ -92,6 +93,7 @@ public class BreakHandlerPlugin extends Plugin
     private BreakAccount account;
     private boolean relogging;
     private String lastLoginMessage;
+    private boolean clickPlay = false;
 
     @Override
     protected void startUp()
@@ -114,6 +116,7 @@ public class BreakHandlerPlugin extends Plugin
         targetWorld = -1;
         relogging = false;
         lastLoginMessage = null;
+        clickPlay = false;
         exec = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "Vita-BreakHandler");
             t.setDaemon(true);
@@ -162,6 +165,23 @@ public class BreakHandlerPlugin extends Plugin
         {
             logout();
         }
+
+        if (!clickPlay)
+        {
+            return;
+        }
+
+        if (!breakHandler.hasRegisteredSessions())
+        {
+            clickPlay = false;
+            return;
+        }
+
+        if (WidgetAPI.isVisible(InterfaceID.WelcomeScreen.PLAY))
+        {
+            WidgetAPI.interact(1, InterfaceID.WelcomeScreen.PLAY, -1, -1);
+            clickPlay = false;
+        }
     }
 
     @Subscribe
@@ -181,6 +201,16 @@ public class BreakHandlerPlugin extends Plugin
         {
             logoutAttempts = 0;
             state = State.IDLE;
+        }
+    }
+
+    @Subscribe
+    public void onWidgetLoaded(WidgetLoaded event)
+    {
+        if (event.getGroupId() == InterfaceID.WELCOME_SCREEN
+                && breakHandler.hasRegisteredSessions())
+        {
+            clickPlay = true;
         }
     }
 
