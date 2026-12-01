@@ -17177,7 +17177,7 @@
         "obfuscatedName": "xo",
         "owner": "Client",
         "ownerObfuscatedName": "client",
-        "descriptor": "(Z)V",
+        "descriptor": "(Ljava/util/Properties;)V",
         "isStatic": true
       },
       {
@@ -17651,7 +17651,7 @@
         "obfuscatedName": "al",
         "owner": "Client",
         "ownerObfuscatedName": "client",
-        "descriptor": "()[Ljava/util/Properties;",
+        "descriptor": "()[Z",
         "isStatic": true
       },
       {
@@ -18260,7 +18260,7 @@
         "obfuscatedName": "ud",
         "owner": "Client",
         "ownerObfuscatedName": "client",
-        "descriptor": "()[Z",
+        "descriptor": "()[Ljava/util/Properties;",
         "isStatic": true
       },
       {
@@ -18417,7 +18417,7 @@
         "obfuscatedName": "pi",
         "owner": "Client",
         "ownerObfuscatedName": "client",
-        "descriptor": "(Ljava/util/Properties;)V",
+        "descriptor": "(Z)V",
         "isStatic": true
       },
       {
