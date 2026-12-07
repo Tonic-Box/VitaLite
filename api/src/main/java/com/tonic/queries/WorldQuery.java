@@ -262,7 +262,8 @@ public class WorldQuery extends AbstractQuery<World, WorldQuery>
                 WorldType.TOURNAMENT,
                 WorldType.FRESH_START_WORLD,
                 WorldType.DEADMAN,
-                WorldType.SEASONAL
+                WorldType.SEASONAL,
+				WorldType.HARDCORE_MAIN
         );
     }
 
