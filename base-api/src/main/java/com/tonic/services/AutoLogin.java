@@ -20,16 +20,25 @@ public class AutoLogin
                 credentials = null;
                 return;
             }
-            String[] parts = creds.split(":");
-            if(parts.length == 2 || parts.length == 3) {
-                credentials = creds;
+            if(!new File(creds).isFile()) {
+                String[] parts = creds.split(":");
+                if(parts.length == 2 || parts.length == 3) {
+                    credentials = creds;
+                    return;
+                }
+                System.err.println("Login details were not used: expected sessionID:characterID:displayName or the path to a credentials file.");
                 return;
             }
 
             Properties props = readCredentials(creds);
-            credentials = props.getProperty("JX_SESSION_ID") + ":" +
-                    props.getProperty("JX_CHARACTER_ID") + ":" +
-                    props.getProperty("JX_DISPLAY_NAME");
+            String sessionId = props.getProperty("JX_SESSION_ID");
+            String characterId = props.getProperty("JX_CHARACTER_ID");
+            String displayName = props.getProperty("JX_DISPLAY_NAME");
+            if(sessionId == null || characterId == null || displayName == null) {
+                System.err.println("Login details were not used: " + creds + " is missing JX_SESSION_ID, JX_CHARACTER_ID or JX_DISPLAY_NAME.");
+                return;
+            }
+            credentials = sessionId + ":" + characterId + ":" + displayName;
         }
         catch (Exception e)
         {

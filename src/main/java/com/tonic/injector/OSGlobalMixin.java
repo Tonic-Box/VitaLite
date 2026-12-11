@@ -1,6 +1,5 @@
 package com.tonic.injector;
 
-import com.tonic.Static;
 import com.tonic.util.asm.BytecodeBuilder;
 import com.tonic.util.MappingProvider;
 import com.tonic.injector.util.expreditor.impls.*;
@@ -35,11 +34,8 @@ public class OSGlobalMixin
         propertyReplacer.instrument(classNode);
         integerReplacer.instrument(classNode);
 
-        if(Static.getCliArgs().isNoMusic() || Static.getCliArgs().isMin())
-        {
-            replaceMethodByString.instrument(classNode);
-            modifyResourceLoading.instrument(classNode);
-        }
+        replaceMethodByString.instrument(classNode);
+        modifyResourceLoading.instrument(classNode);
 
         for(MethodNode method : classNode.methods)
         {

@@ -33,38 +33,58 @@ public class OptionsParser {
         {
             String arg = args[i];
 
-            if (arg.equals("-help"))
+            if (arg.equals("-help") || arg.equals("--help"))
             {
                 help();
                 System.exit(0);
             }
 
-            if (arg.startsWith("-"))
+            if (!arg.startsWith("-"))
             {
-                if ((i + 1) < args.length && !args[i + 1].startsWith("-"))
-                {
-                    String argName = arg.substring(2);
-                    Field field = annotatedFields.get(argName);
-                    if(field == null)
-                    {
-                        passThruArgs.add(args[i]);
-                        continue;
-                    }
-                    String value = args[++i];
-                    setFieldValue(field, value);
-                }
-                else
-                {
-                    String argName = arg.substring(1);
-                    Field field = annotatedFields.get(argName);
-                    if (field == null)
-                    {
-                        passThruArgs.add(args[i]);
-                        continue;
-                    }
-                    setFieldValue(field, "true");
-                }
+                continue;
             }
+
+            String argName = arg.substring(arg.startsWith("--") ? 2 : 1);
+            String value = null;
+            int equals = argName.indexOf('=');
+            if (equals >= 0)
+            {
+                value = argName.substring(equals + 1);
+                argName = argName.substring(0, equals);
+            }
+            boolean nextIsValue = value == null && (i + 1) < args.length && !args[i + 1].startsWith("-");
+
+            Field field = annotatedFields.get(argName);
+            if (field == null)
+            {
+                passThruArgs.add(arg);
+                if (nextIsValue)
+                {
+                    passThruArgs.add(args[++i]);
+                }
+                continue;
+            }
+
+            if (isBoolean(field))
+            {
+                if (nextIsValue && (args[i + 1].equalsIgnoreCase("true") || args[i + 1].equalsIgnoreCase("false")))
+                {
+                    value = args[++i];
+                }
+                setFieldValue(field, value == null ? "true" : value);
+                continue;
+            }
+
+            if (nextIsValue)
+            {
+                value = args[++i];
+            }
+            if (value == null)
+            {
+                System.err.println("Option --" + argName + " needs a value and was ignored.");
+                continue;
+            }
+            setFieldValue(field, value);
         }
         for (String arg : passThruArgs)
         {
@@ -75,11 +95,11 @@ public class OptionsParser {
 
     public void help()
     {
-        System.out.println("Usage: java -jar deobber.jar [options]");
+        System.out.println("Usage: java -jar VitaLite.jar [options]");
         System.out.println("Options:");
         for (Field field : this.getClass().getDeclaredFields())
         {
-            boolean isBooleanField = field.getType().equals(boolean.class) || field.getType().equals(Boolean.class);
+            boolean isBooleanField = isBoolean(field);
             CLIArgument annotation = field.getAnnotation(CLIArgument.class);
             if (annotation != null && !annotation.description().isBlank())
             {
@@ -104,14 +124,24 @@ public class OptionsParser {
             {
                 field.set(this, Integer.valueOf(value));
             }
-            else if (type.equals(boolean.class) || type.equals(Boolean.class))
+            else if (isBoolean(field))
             {
                 field.set(this, Boolean.valueOf(value));
             }
+        }
+        catch (NumberFormatException e)
+        {
+            System.err.println("Option --" + field.getAnnotation(CLIArgument.class).name() + " needs a whole number, not '" + value + "'.");
+            System.exit(1);
         }
         catch (IllegalAccessException e)
         {
             e.printStackTrace();
         }
+    }
+
+    private static boolean isBoolean(Field field)
+    {
+        return field.getType().equals(boolean.class) || field.getType().equals(Boolean.class);
     }
 }

@@ -172,6 +172,13 @@ public class Static
     }
 
     /**
+     * @return whether music and sound loading is turned off for this run
+     */
+    public static boolean isNoMusic() {
+        return cliArgs.isNoMusic() || cliArgs.isMin();
+    }
+
+    /**
      * Enable or disable headless mode.
      *
      * @param headless true to enable headless mode, false to disable it

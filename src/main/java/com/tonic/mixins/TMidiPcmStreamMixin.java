@@ -1,11 +1,10 @@
 package com.tonic.mixins;
 
-import com.tonic.Static;
 import com.tonic.injector.annotations.At;
 import com.tonic.injector.annotations.AtTarget;
 import com.tonic.injector.annotations.Insert;
 import com.tonic.injector.annotations.Mixin;
-import com.tonic.util.asm.BytecodeBuilder;
+import com.tonic.injector.util.InjectionFailures;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.*;
 
@@ -13,8 +12,6 @@ import org.objectweb.asm.tree.*;
 public class TMidiPcmStreamMixin {
     @Insert(method = "<init>", at = @At(value = AtTarget.RETURN), raw = true)
     public static void constructorHook(MethodNode method, AbstractInsnNode insertionPoint) {
-        if (!Static.getCliArgs().isNoMusic() && !Static.getCliArgs().isMin()) return;
-
         for (AbstractInsnNode insn : method.instructions.toArray()) {
             if (insn.getOpcode() != Opcodes.NEW) continue;
 
@@ -27,10 +24,22 @@ public class TMidiPcmStreamMixin {
             AbstractInsnNode dupInsn = insn.getNext();
             if (dupInsn == null || dupInsn.getOpcode() != Opcodes.DUP) continue;
 
-            removeInstructionsBetween(method, dupInsn.getNext(), current);
-            replacePriorityQueueConstructor(method, current);
-            break;
+            LabelNode plain = new LabelNode();
+            LabelNode made = new LabelNode();
+            InsnList check = new InsnList();
+            check.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/tonic/Static", "isNoMusic", "()Z", false));
+            check.add(new JumpInsnNode(Opcodes.IFNE, plain));
+            method.instructions.insert(dupInsn, check);
+
+            InsnList otherwise = new InsnList();
+            otherwise.add(new JumpInsnNode(Opcodes.GOTO, made));
+            otherwise.add(plain);
+            otherwise.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/util/PriorityQueue", "<init>", "()V", false));
+            otherwise.add(made);
+            method.instructions.insert(current, otherwise);
+            return;
         }
+        InjectionFailures.record("TMidiPcmStreamMixin: no PriorityQueue is made in the constructor");
     }
 
     private static AbstractInsnNode findPriorityQueueConstructor(AbstractInsnNode start) {
@@ -44,22 +53,5 @@ public class TMidiPcmStreamMixin {
             current = current.getNext();
         }
         return null;
-    }
-
-    private static void removeInstructionsBetween(MethodNode method, AbstractInsnNode start, AbstractInsnNode end)
-    {
-        AbstractInsnNode toRemove = start;
-        while (toRemove != null && toRemove != end) {
-            AbstractInsnNode next = toRemove.getNext();
-            method.instructions.remove(toRemove);
-            toRemove = next;
-        }
-    }
-
-    private static void replacePriorityQueueConstructor(MethodNode method, AbstractInsnNode target) {
-        InsnList replacement = BytecodeBuilder.create()
-                .invokeSpecial("java/util/PriorityQueue", "<init>", "()V")
-                .build();
-        method.instructions.set(target, replacement.getFirst());
     }
 }
