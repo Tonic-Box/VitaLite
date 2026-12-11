@@ -32,7 +32,7 @@ In **VitaLite Options -> Streamer**:
 - Ground overlays drawn under objects show flat in the mirror, as stock RuneLite draws them.
 - VitaLite's world select. While streamer mode is on, the login screen uses Jagex's world select in both windows.
 
-The mirror shows stand-ins for the RuneLite plugins VitaLite never loads, such as Discord and Twitch, so it looks complete.
+The mirror shows stand-ins for the RuneLite plugins VitaLite never loads (Account, Twitch and Crowdsourcing), so it looks complete.
 
 ## Reordering while streaming
 
@@ -42,7 +42,7 @@ Some lists in VitaLite are reordered so each row sits where the mirror shows it.
 |---|---|
 | Sidebar tabs | Stock tabs first, the others after. |
 | Title bar buttons | Stock buttons last, the others before them. |
-| Plugin list | Stock plugins first, the others at the bottom. Pins and search still work. Discord and Twitch get placeholder rows (star and name only) so the rows line up with the mirror's. |
+| Plugin list | Stock plugins first, the others at the bottom. Pins and search still work. The plugins VitaLite never loads get placeholder rows (star and name only) so the rows line up with the mirror's. |
 
 ## The mirror window
 

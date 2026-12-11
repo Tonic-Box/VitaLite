@@ -37,7 +37,7 @@ VitaLite is a launcher for RuneLite that offers additional features and customiz
 
 ### Building from source
 **Requirements:** Jdk 11
-- Run the `SyncRuneliteApi` gradle task to download the latest RuneLite API _(Only need to run Once each rev update and first time you build)_
+- Run the `syncRuneliteApi` gradle task to download the latest RuneLite API _(Only need to run Once each rev update and first time you build)_
 1. Run the `buildAndPublishAll` gradle task to build the artifacts and setup the main module correctly
 2. Run the `com.tonic.VitaLite` main class to launch the client
 
@@ -52,10 +52,10 @@ VitaLite is a launcher for RuneLite that offers additional features and customiz
 | Option         | Type    | Description                                                                                       |
 |----------------|---------|---------------------------------------------------------------------------------------------------|
 | `-runInjector` | Boolean | Run the injector on startup and update patch difs (for mixin development)                         |
-| `--rsdump`     | String  | Path to dump the gamepack to (optional)                                                           |
+| `--rsdump`     | String  | Path to dump the gamepack to (optional, needs `-runInjector`)                                     |
 | `-noPlugins`   | Boolean | Disables loading of core plugins                                                                  |
-| `-min`         | Boolean | Runs jvm with minimal alotted memory. Also turns on `-noPlugins` and `-noMusic`.                  |
-| `-noMusic`     | Boolean | Prevent the loading of music tracks                                                               |
+| `-min`         | Boolean | Low memory mode: turns on `-noPlugins` and `-noMusic`                                             |
+| `-noMusic`     | Boolean | Prevent the loading of music and sound effects                                                    |
 | `-help`        | Boolean | Displays help information about command line options                                              |
 | `--legacyLogin` | String | details for logging int (user:pass)                                                               |
 | `--jagexLogin` | String | details for logging int (sessionID:characterID:displayName)  or path to runelite credentials file |
@@ -64,6 +64,8 @@ VitaLite is a launcher for RuneLite that offers additional features and customiz
 | `--world`      | Integer | World to log in to                                                                                |
 | `--autoEnterGame` | Boolean | Whether to enter the game automatically after logging in (default `true`; pass `--autoEnterGame false` to log in without entering the world) |
 | `--targetBootstrap` | String | Run a specific RuneLite version                                                               |
+
+Options take one or two dashes, and a value can follow as the next argument or as `--name=value`. Options VitaLite does not know are passed on to RuneLite.
 
 
 ## Disclaimer

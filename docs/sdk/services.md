@@ -14,7 +14,7 @@ Client-wide pieces that plugins can use.
 
 ## Break handler
 
-`com.tonic.services.breakhandler.BreakHandler` schedules breaks for a plugin. Get it from the injector, `register` your plugin, and check `isBreaking(...)` in your loop. Its settings live in the built-in Break Handler plugin.
+`com.tonic.services.breakhandler.BreakHandler` schedules breaks for a plugin. Get it from the injector, `register` your plugin, and check `isBreaking(...)` in your loop. Its settings live in the built-in Break Handler plugin, which logs out for a break and back in when it ends.
 
 ## Multi-client messaging
 
@@ -50,7 +50,7 @@ channel.broadcast("hello", Map.of("text", "hi"));
 
 ## Proxies
 
-`com.tonic.services.proxy`: `ProxyManager.process("ip:port[:user:pass]")` routes the client through a SOCKS proxy, as the `-proxy` launch option does. `SocksProxyUtil` sets, checks and clears it.
+`com.tonic.services.proxy`: `ProxyManager.process("ip:port[:user:pass]")` routes the client through a SOCKS proxy, as the `--proxy` launch option does. `SocksProxyUtil` sets, checks and clears it.
 
 ## Packets and events
 
