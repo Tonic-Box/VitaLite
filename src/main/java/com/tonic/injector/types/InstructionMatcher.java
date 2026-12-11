@@ -323,8 +323,8 @@ public class InstructionMatcher {
         if (constant.classValue() != Void.class && cst instanceof org.objectweb.asm.Type) {
             return ((org.objectweb.asm.Type) cst).getClassName().equals(constant.classValue().getName());
         }
-        
-        return true;
+
+        return constant.intValue() == Integer.MIN_VALUE && constant.longValue() == Long.MIN_VALUE && constant.floatValue() == Float.NEGATIVE_INFINITY && constant.doubleValue() == Double.NEGATIVE_INFINITY && constant.stringValue().equals("\u0000UNSET\u0000") && constant.classValue() == Void.class;
     }
     
     private static boolean matchesOpcode(AbstractInsnNode insn, String opcodeName) {

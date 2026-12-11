@@ -7,6 +7,7 @@ import com.tonic.api.TPacketWriter;
 import com.tonic.api.TServerPacket;
 import com.tonic.events.PacketReceived;
 import com.tonic.injector.annotations.*;
+import com.tonic.injector.util.InjectionFailures;
 import com.tonic.util.asm.BytecodeBuilder;
 import com.tonic.util.MappingProvider;
 import com.tonic.model.ui.VitaLiteOptionsPanel;
@@ -28,7 +29,7 @@ public class TServerPacketLoggerMixin
     public static void process(MethodNode method, AbstractInsnNode insertionPoint)
     {
         JClass clazz = MappingProvider.getClass("PacketWriter");
-        if(clazz == null)
+        if(!InjectionFailures.require(clazz != null, "TServerPacketLoggerMixin: PacketWriter is not mapped"))
             return;
         JField field = MappingProvider.getField(clazz, "serverPacket");
 
@@ -52,7 +53,7 @@ public class TServerPacketLoggerMixin
             break;
         }
 
-        if(target == null)
+        if(!InjectionFailures.require(target != null, "TServerPacketLoggerMixin: the server packet check was not found in processServerPacket"))
             return;
 
         InsnList code = BytecodeBuilder.create()

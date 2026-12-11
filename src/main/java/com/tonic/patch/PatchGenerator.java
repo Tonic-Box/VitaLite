@@ -1,6 +1,9 @@
 package com.tonic.patch;
 
+import lombok.Getter;
+
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -19,6 +22,7 @@ public class PatchGenerator {
     private static final Map<String, byte[]> gamepackDiffs = new HashMap<>();
     private static final Map<String, byte[]> runeliteDiffs = new HashMap<>();
 
+    @Getter
     private static boolean captureEnabled = false;
 
     /**
@@ -38,13 +42,6 @@ public class PatchGenerator {
      */
     public static void disableCapture() {
         captureEnabled = false;
-    }
-
-    /**
-     * Check if capture is enabled.
-     */
-    public static boolean isCaptureEnabled() {
-        return captureEnabled;
     }
 
     /**
@@ -149,6 +146,13 @@ public class PatchGenerator {
         try (FileOutputStream fos = new FileOutputStream(zipPath.toFile());
              ZipOutputStream zos = new ZipOutputStream(fos)) {
 
+            // Write metadata first, so it is read before any diff is applied
+            String metadata = generateMetadata();
+            ZipEntry metaEntry = new ZipEntry("metadata.properties");
+            zos.putNextEntry(metaEntry);
+            zos.write(metadata.getBytes());
+            zos.closeEntry();
+
             // Write gamepack diffs
             for (Map.Entry<String, byte[]> entry : gamepackDiffs.entrySet()) {
                 String className = entry.getKey();
@@ -170,13 +174,6 @@ public class PatchGenerator {
                 zos.write(diff);
                 zos.closeEntry();
             }
-
-            // Write metadata
-            String metadata = generateMetadata();
-            ZipEntry metaEntry = new ZipEntry("metadata.properties");
-            zos.putNextEntry(metaEntry);
-            zos.write(metadata.getBytes());
-            zos.closeEntry();
         }
 
         long zipSize = Files.size(zipPath);
@@ -189,7 +186,7 @@ public class PatchGenerator {
     /**
      * Generate metadata properties for the patch zip.
      */
-    private static String generateMetadata() {
+    private static String generateMetadata() throws IOException {
         StringBuilder sb = new StringBuilder();
         sb.append("# VitaLite Binary Patches\n");
         sb.append("# Generated: ").append(System.currentTimeMillis()).append("\n");
@@ -205,6 +202,10 @@ public class PatchGenerator {
             totalSize += diff.length;
         }
         sb.append("total.size=").append(totalSize).append("\n");
+        String runeliteVersion = PatchApplier.repositoryVersion();
+        if (runeliteVersion != null) {
+            sb.append(PatchApplier.VERSION_KEY).append("=").append(runeliteVersion).append("\n");
+        }
 
         return sb.toString();
     }

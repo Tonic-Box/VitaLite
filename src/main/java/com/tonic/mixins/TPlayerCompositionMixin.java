@@ -6,6 +6,7 @@ import com.tonic.injector.annotations.AtTarget;
 import com.tonic.injector.annotations.Inject;
 import com.tonic.injector.annotations.Insert;
 import com.tonic.injector.annotations.Mixin;
+import com.tonic.injector.util.InjectionFailures;
 import com.tonic.util.MappingProvider;
 import com.tonic.util.asm.BytecodeBuilder;
 import net.runelite.api.ModelData;
@@ -60,7 +61,7 @@ public abstract class TPlayerCompositionMixin implements TPlayerComposition
         }
         if (partsLocal == -1 || slotLocal == -1 || merge == null)
         {
-            System.err.println("TPlayerCompositionMixin: buildModelData did not match, slot faces stay unknown");
+            InjectionFailures.record("TPlayerCompositionMixin: buildModelData did not match, slot faces stay unknown");
             return;
         }
 

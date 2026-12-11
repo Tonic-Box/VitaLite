@@ -4,7 +4,14 @@ import com.tonic.VitaLite;
 import com.tonic.vitalite.Main;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Properties;
+import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -13,6 +20,8 @@ import java.util.zip.ZipInputStream;
  * Used in production mode to avoid heavy ASM transformation overhead.
  */
 public class PatchApplier {
+    static final String VERSION_KEY = "runelite.version";
+    private static final String CLIENT_JAR_PREFIX = "client-";
 
     /**
      * Stream patches.zip from resources and apply diffs one-by-one to minimize memory usage.
@@ -36,8 +45,15 @@ public class PatchApplier {
                 while ((entry = zis.getNextEntry()) != null) {
                     String name = entry.getName();
 
-                    // Skip metadata and directories
-                    if (name.equals("metadata.properties") || entry.isDirectory()) {
+                    if (name.equals("metadata.properties")) {
+                        Properties metadata = new Properties();
+                        metadata.load(zis);
+                        checkVersion(metadata.getProperty(VERSION_KEY));
+                        zis.closeEntry();
+                        continue;
+                    }
+
+                    if (entry.isDirectory()) {
                         zis.closeEntry();
                         continue;
                     }
@@ -83,6 +99,27 @@ public class PatchApplier {
 
         System.out.println("[PatchApplier] ✓ Applied " + gamepackApplied + " gamepack patches, " +
                           runeliteApplied + " runelite patches");
+    }
+
+    private static void checkVersion(String built) throws IOException {
+        String found = repositoryVersion();
+        if (built != null && found != null && !built.equals(found)) {
+            throw new IllegalStateException("patches built for RuneLite " + built + ", found RuneLite " + found);
+        }
+    }
+
+    /**
+     * @return the version of the one RuneLite client jar in the repository, or null when there is not exactly one
+     * @throws IOException if the repository cannot be listed
+     */
+    static String repositoryVersion() throws IOException {
+        List<String> versions = new ArrayList<>();
+        try (Stream<Path> files = Files.list(Main.REPOSITORY_DIR)) {
+            files.map(file -> file.getFileName().toString())
+                    .filter(file -> file.startsWith(CLIENT_JAR_PREFIX) && file.endsWith(".jar"))
+                    .forEach(file -> versions.add(file.substring(CLIENT_JAR_PREFIX.length(), file.length() - ".jar".length())));
+        }
+        return versions.size() == 1 ? versions.get(0) : null;
     }
 
     /**

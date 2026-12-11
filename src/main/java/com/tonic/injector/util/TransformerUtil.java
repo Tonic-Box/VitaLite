@@ -144,7 +144,12 @@ public class TransformerUtil
         {
             return matches;
         }
-        int index = ordinal == -1 ? matches.size() - 1 : ordinal;
+        boolean unset = ordinal == Integer.MIN_VALUE;
+        if (unset && expected < 0 && matches.size() > 1)
+        {
+            System.out.println("[Injector] Warning: " + hook + ": " + matches.size() + " matches and no ordinal, all or expectedMatches; using the first");
+        }
+        int index = unset ? 0 : ordinal == -1 ? matches.size() - 1 : ordinal;
         if (index < 0 || index >= matches.size())
         {
             InjectionFailures.record(hook + ": ordinal " + ordinal + " but only " + matches.size() + " matches");

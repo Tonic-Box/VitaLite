@@ -33,9 +33,9 @@ public @interface Redirect
     boolean all() default false;
 
     /**
-     * @return which match to redirect when not all, -1 for the last
+     * @return which match to redirect when not all, -1 for the last; left unset it is the first, with a warning when there are several
      */
-    int ordinal() default 0;
+    int ordinal() default Integer.MIN_VALUE;
 
     /**
      * @return the part of the method searched

@@ -33,9 +33,9 @@ public @interface Insert {
     
     /**
      * Which match to target when all=false (0-based index).
-     * @return match index, -1 for last match
+     * @return match index, -1 for last match; left unset it is the first, with a warning when there are several
      */
-    int ordinal() default 0;
+    int ordinal() default Integer.MIN_VALUE;
     
     /**
      * Optional slice to limit search area.
