@@ -247,7 +247,7 @@ public abstract class TSceneMixin
         }
     }
 
-    @Insert(method = "setPick", at = @At(value = AtTarget.RETURN))
+    @Insert(method = "setPick", at = @At(value = AtTarget.RETURN), all = true)
     public void scalePick()
     {
         if (SceneScale.percent() < 100)
