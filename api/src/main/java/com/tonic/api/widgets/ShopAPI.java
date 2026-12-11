@@ -71,7 +71,7 @@ public class ShopAPI
         int actions = 0;
         while (purchaseAmount > 0 && actions <= 10)
         {
-            if (availableAmount < purchaseAmount)
+            if (availableAmount <= 0)
             {
                 break;
             }
@@ -319,7 +319,7 @@ public class ShopAPI
                 }
 
                 // Wait until the inventory count decreases
-                Delays.waitUntil(() -> {
+                Delays.waitUntilTicks(() -> {
                     int countAfter = InventoryQuery.fromInventoryId(InventoryID.INV)
                             .withId(itemId)
                             .count();

@@ -312,7 +312,7 @@ public enum RunePouch {
             return false;
         }
 
-        return Delays.waitUntil(RunePouch::isInConfigureMode, 2000);
+        return Delays.waitUntilMillis(RunePouch::isInConfigureMode, 2000);
     }
 
     private static boolean isInConfigureMode(){

@@ -11,6 +11,7 @@ import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.InventoryID;
 import net.runelite.api.gameval.ItemID;
 import net.runelite.api.widgets.Widget;
+import org.apache.commons.lang3.ArrayUtils;
 
 import java.util.Arrays;
 import java.util.List;
@@ -316,12 +317,7 @@ public class InventoryAPI
      */
     public static int dropAll(List<Integer> ids)
     {
-        int count = 0;
-        for(int id : ids)
-        {
-            count += dropAll(id);
-        }
-        return (int) Math.ceil((double) count / 10);
+        return dropTicks(drop(item -> ids.contains(item.getId())));
     }
 
     /**
@@ -331,12 +327,7 @@ public class InventoryAPI
      */
     public static int dropAll(int... ids)
     {
-        int count = 0;
-        for(int id : ids)
-        {
-            count += dropAll(id);
-        }
-        return (int) Math.ceil((double) count / 10);
+        return dropTicks(drop(item -> ArrayUtils.contains(ids, item.getId())));
     }
 
     /**
@@ -349,9 +340,9 @@ public class InventoryAPI
         int count = 0;
         for(String name : names)
         {
-            count += dropAll(name);
+            count += drop(item -> item.getName().toLowerCase().contains(name.toLowerCase()));
         }
-        return (int) Math.ceil((double) count / 10);
+        return dropTicks(count);
     }
 
     /**
@@ -361,17 +352,7 @@ public class InventoryAPI
      */
     public static int dropAll(int id)
     {
-        ItemContainerEx inventory = new ItemContainerEx(InventoryID.INV);
-        int count = 0;
-        for(ItemEx item : inventory.getItems())
-        {
-            if(item.getId() == id)
-            {
-                count++;
-                InventoryAPI.interact(item, 7);
-            }
-        }
-        return (int) Math.ceil((double) count / 10);
+        return dropTicks(drop(item -> item.getId() == id));
     }
 
     /**
@@ -381,16 +362,26 @@ public class InventoryAPI
      */
     public static int dropAll(String name)
     {
+        return dropTicks(drop(item -> item.getName().toLowerCase().contains(name.toLowerCase())));
+    }
+
+    private static int drop(Predicate<ItemEx> matches)
+    {
         ItemContainerEx inventory = new ItemContainerEx(InventoryID.INV);
         int count = 0;
         for(ItemEx item : inventory.getItems())
         {
-            if(item.getName().toLowerCase().contains(name.toLowerCase()))
+            if(matches.test(item))
             {
                 count++;
                 InventoryAPI.interact(item, 7);
             }
         }
+        return count;
+    }
+
+    private static int dropTicks(int count)
+    {
         return (int) Math.ceil((double) count / 10);
     }
 

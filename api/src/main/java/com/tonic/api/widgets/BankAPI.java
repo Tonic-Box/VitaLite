@@ -254,9 +254,7 @@ public class BankAPI
      * @param noted True for noted, false for unnoted.
      */
     public static void setWithdrawMode(boolean noted) {
-        boolean currentlyNoted = VarAPI.getVar(VarbitID.BANK_WITHDRAWNOTES) == 1;
-
-        if (currentlyNoted == noted) {
+        if (isWithdrawNote() == noted) {
             return;
         }
 

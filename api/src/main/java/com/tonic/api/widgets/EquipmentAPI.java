@@ -136,6 +136,10 @@ public class EquipmentAPI
             for (ItemEx equippable : carried)
             {
                 InventoryAPI.interact(equippable, EQUIP_ACTIONS);
+                if (!item.isStackable())
+                {
+                    break;
+                }
             }
         }
     }

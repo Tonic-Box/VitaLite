@@ -16,6 +16,7 @@ import net.runelite.api.widgets.Widget;
 import net.runelite.client.game.ItemManager;
 
 import java.awt.*;
+import java.util.Objects;
 
 @Getter
 @RequiredArgsConstructor
@@ -190,11 +191,11 @@ public class ItemEx implements Interactable, Identifiable
         int id = itemManager.canonicalize(item.getId());
         if (id == ItemID.COINS)
         {
-            return getQuantity();
+            return 1;
         }
         else if (id == ItemID.PLATINUM)
         {
-            return getQuantity() * 1000L;
+            return 1000;
         }
 
         ItemComposition itemDef = itemManager.getItemComposition(id);
@@ -215,7 +216,7 @@ public class ItemEx implements Interactable, Identifiable
 
     public int getLowAlchValue()
     {
-        return (int) Math.floor(getHighAlchValue() * 0.6);
+        return getShopPrice() * 2 / 5;
     }
 
     @Override
@@ -235,5 +236,11 @@ public class ItemEx implements Interactable, Identifiable
         return this.getSlot() == that.getSlot()
             && this.getId() == that.getId()
             && this.getQuantity() == that.getQuantity();
+    }
+
+    @Override
+    public int hashCode()
+    {
+        return Objects.hash(getSlot(), getId(), getQuantity());
     }
 }

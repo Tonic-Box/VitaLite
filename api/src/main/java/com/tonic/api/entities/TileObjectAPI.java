@@ -57,10 +57,11 @@ public class TileObjectAPI
         if(!client.getGameState().equals(GameState.LOGGED_IN) || object == null)
             return;
 
+        final WorldPoint wp = new TileObjectEx(object).getWorldPoint();
         Static.invoke(() ->
         {
             ClickManager.click(ClickType.OBJECT);
-            tclient.getPacketWriter().objectActionPacket(action, object.getId(), object.getWorldLocation().getX(), object.getWorldLocation().getY(), false);
+            tclient.getPacketWriter().objectActionPacket(action, object.getId(), wp.getX(), wp.getY(), false);
         });
     }
 
@@ -112,10 +113,11 @@ public class TileObjectAPI
             if (actionIndex == -1)
                 continue;
 
+            final WorldPoint wp = new TileObjectEx(object).getWorldPoint();
             Static.invoke(() ->
             {
                 ClickManager.click(ClickType.OBJECT);
-                tclient.getPacketWriter().objectActionPacket(actionIndex, object.getId(), object.getWorldLocation().getX(), object.getWorldLocation().getY(), false);
+                tclient.getPacketWriter().objectActionPacket(actionIndex, object.getId(), wp.getX(), wp.getY(), false);
             });
             return;
         }
@@ -139,7 +141,7 @@ public class TileObjectAPI
             }
 
             composition = composition.getImpostor();
-            return composition.getActions();
+            return composition == null ? new String[]{} : composition.getActions();
         });
     }
 

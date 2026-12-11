@@ -14,7 +14,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class AsyncTask implements Runnable {
     private static volatile boolean canceled = false;
     private static volatile AsyncTask live = null;
+    private static final ThreadLocal<AsyncTask> CURRENT = new ThreadLocal<>();
     private final Runnable runnable;
+    private volatile boolean taskCanceled = false;
     @Setter
     @Getter
     private boolean shouldYield = false;
@@ -33,12 +35,13 @@ public class AsyncTask implements Runnable {
 
     public static boolean _isCancelled()
     {
-        return canceled;
+        AsyncTask task = CURRENT.get();
+        return canceled || (task != null && task.taskCanceled);
     }
 
     public boolean isCancelled()
     {
-        return canceled;
+        return canceled || taskCanceled;
     }
 
     public static void _cancel()
@@ -48,7 +51,7 @@ public class AsyncTask implements Runnable {
 
     public void cancel()
     {
-        canceled = true;
+        taskCanceled = true;
     }
 
     public static void dispose()
@@ -77,9 +80,9 @@ public class AsyncTask implements Runnable {
             return;
         }
 
-        if(live.getAwait().get())
+        if(live.await.get())
         {
-            while (live.getAwait().get())
+            while (live.await.get())
             {
                 Delays.wait(100);
             }
@@ -118,7 +121,7 @@ public class AsyncTask implements Runnable {
         {
             return;
         }
-        live.getAwait().set(true);
+        live.await.set(true);
     }
 
     public void resume()
@@ -132,13 +135,14 @@ public class AsyncTask implements Runnable {
         {
             return;
         }
-        live.getAwait().set(false);
+        live.await.set(false);
     }
 
     @Override
     public void run() {
         threadId = Thread.currentThread().getId();
         live = this;
+        CURRENT.set(this);
         if(runnable == null)
             return;
         try {
@@ -152,6 +156,7 @@ public class AsyncTask implements Runnable {
             Logger.error(e);
         }
         finally {
+            CURRENT.remove();
             live = null;
             canceled = false;
         }

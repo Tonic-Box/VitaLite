@@ -1,6 +1,5 @@
 package com.tonic.util.handler;
 
-import com.tonic.Logger;
 import com.tonic.api.threaded.Delays;
 import com.tonic.services.pathfinder.model.WalkerPath;
 import lombok.Getter;
@@ -61,8 +60,7 @@ public final class StepHandler
         String label = context.get("MAGIC_LABEL_STEP");
         if(!context.getLabels().containsKey(label))
         {
-            Logger.warn("No such label: " + label);
-            return pointer;
+            throw new IllegalStateException("No such label: " + label);
         }
 
         return context.getLabels().get(label);

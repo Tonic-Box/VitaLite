@@ -46,7 +46,7 @@ public class Settings
             Delays.tick();
         }
         SettingsAPI.open();
-        return Delays.waitUntil(SettingsAPI::isOpen, OPEN_TICKS);
+        return Delays.waitUntilTicks(SettingsAPI::isOpen, OPEN_TICKS);
     }
 
     /**
@@ -78,7 +78,7 @@ public class Settings
                 return SettingResult.DONE;
             }
             SettingsAPI.setRun(enabled);
-            if (Delays.waitUntil(() -> MovementAPI.isRunEnabled() == enabled, CONFIRM_TICKS))
+            if (Delays.waitUntilTicks(() -> MovementAPI.isRunEnabled() == enabled, CONFIRM_TICKS))
             {
                 return SettingResult.DONE;
             }
@@ -156,7 +156,7 @@ public class Settings
         {
             return refused(setting);
         }
-        if (Delays.waitUntil(() -> DialogueAPI.optionPresent(CONFIRM), CONFIRM_TICKS))
+        if (Delays.waitUntilTicks(() -> DialogueAPI.optionPresent(CONFIRM), CONFIRM_TICKS))
         {
             DialogueAPI.selectOption(CONFIRM);
         }
@@ -180,7 +180,7 @@ public class Settings
             {
                 return refused(setting);
             }
-            if (Delays.waitUntil(done::getAsBoolean, CONFIRM_TICKS))
+            if (Delays.waitUntilTicks(done::getAsBoolean, CONFIRM_TICKS))
             {
                 return SettingResult.DONE;
             }

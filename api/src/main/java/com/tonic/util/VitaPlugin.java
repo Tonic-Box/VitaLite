@@ -12,6 +12,7 @@ import java.util.concurrent.Future;
 public class VitaPlugin extends Plugin
 {
     private Future<?> loopFuture = null;
+    private AsyncTask loopTask = null;
 
     /**
      * Overridable loop() method. It is safe to sleep in, but as a result is
@@ -35,22 +36,14 @@ public class VitaPlugin extends Plugin
         if(loopFuture != null && !loopFuture.isDone())
             return;
 
-        loopFuture = ThreadPool.submit(new AsyncTask(() -> {
+        loopTask = new AsyncTask(() -> {
             try
             {
                 loop();
             }
-            catch (RuntimeException e)
+            catch (TaskCancelledException e)
             {
-                if(e.getMessage().equals("Task cancelled"))
-                {
-                    Logger.warn("[" + getName() + "] Plugin::loop() has been interrupted.");
-                }
-                else
-                {
-                    Logger.error(e, "[" + getName() + "] Error in loop(): %e");
-                    e.printStackTrace();
-                }
+                Logger.warn("[" + getName() + "] Plugin::loop() has been interrupted.");
             }
             catch (Throwable e)
             {
@@ -61,7 +54,8 @@ public class VitaPlugin extends Plugin
             {
                 AsyncTask.dispose();
             }
-        }));
+        });
+        loopFuture = ThreadPool.submit(loopTask);
     }
 
     /**
@@ -71,9 +65,12 @@ public class VitaPlugin extends Plugin
     public void haltLoop(Runnable callback)
     {
         if(loopFuture == null || loopFuture.isDone())
+        {
             callback.run();
+            return;
+        }
         System.out.println("Halting " + getName() + " loop...");
-        AsyncTask._cancel();
+        loopTask.cancel();
         ThreadPool.submit(() -> {
             while(!loopFuture.isDone())
             {

@@ -98,40 +98,47 @@ public abstract class AbstractQuery<T, Q extends AbstractQuery<T, Q>> {
     }
 
     /**
+     * Builds the filtered, sorted and bounded stream; client thread only
+     */
+    private Stream<T> stream() {
+        Stream<T> stream = dataSource.get().stream();
+
+        for (Predicate<T> filter : filters) {
+            stream = stream.filter(filter);
+        }
+
+        for (Consumer<T> peekAction : peekActions) {
+            stream = stream.peek(peekAction);
+        }
+
+        if (distinctValue) {
+            stream = stream.distinct();
+        }
+
+        if (!sorters.isEmpty()) {
+            Comparator<T> combined = sorters.stream()
+                    .reduce(Comparator::thenComparing)
+                    .orElse(null);
+            stream = stream.sorted(combined);
+        }
+
+        if (skipValue > 0) {
+            stream = stream.skip(skipValue);
+        }
+
+        if (limitValue > 0) {
+            stream = stream.limit(limitValue);
+        }
+
+        return stream;
+    }
+
+    /**
      * Execute the query and get results
      */
     private List<T> execute() {
         return Static.invoke(() -> {
-            Stream<T> stream = dataSource.get().stream();
-
-            for (Predicate<T> filter : filters) {
-                stream = stream.filter(filter);
-            }
-
-            for (Consumer<T> peekAction : peekActions) {
-                stream = stream.peek(peekAction);
-            }
-
-            if (distinctValue) {
-                stream = stream.distinct();
-            }
-
-            if (!sorters.isEmpty()) {
-                Comparator<T> combined = sorters.stream()
-                        .reduce(Comparator::thenComparing)
-                        .orElse(null);
-                stream = stream.sorted(combined);
-            }
-
-            if (skipValue > 0) {
-                stream = stream.skip(skipValue);
-            }
-
-            if (limitValue > 0) {
-                stream = stream.limit(limitValue);
-            }
-
-            List<T> result = stream.collect(Collectors.toList());
+            List<T> result = stream().collect(Collectors.toList());
 
             if (postProcessor != null) {
                 result = postProcessor.apply(result);
@@ -211,37 +218,14 @@ public abstract class AbstractQuery<T, Q extends AbstractQuery<T, Q>> {
      * Executes filters and performs an action on each result.
      */
     public void forEach(Consumer<T> action) {
-        Static.invoke(() -> {
-            Stream<T> stream = dataSource.get().stream();
-
-            // Apply all filters
-            for (Predicate<T> filter : filters) {
-                stream = stream.filter(filter);
-            }
-
-            // Apply sorting if it exists, as forEach is terminal
-            if (!sorters.isEmpty()) {
-                Comparator<T> combined = sorters.stream()
-                        .reduce(Comparator::thenComparing)
-                        .orElse(null);
-                stream = stream.sorted(combined);
-            }
-
-            stream.forEach(action);
-        });
+        Static.invoke(() -> stream().forEach(action));
     }
 
     /**
      * Get count of filtered results
      */
     public int count() {
-        return Static.invoke(() -> {
-            Stream<T> stream = dataSource.get().stream();
-            for (Predicate<T> filter : filters) {
-                stream = stream.filter(filter);
-            }
-            return (int) stream.count();
-        });
+        return Static.invoke(() -> (int) stream().count());
     }
 
     /**
@@ -249,13 +233,7 @@ public abstract class AbstractQuery<T, Q extends AbstractQuery<T, Q>> {
      * @return true if no results after filtering, false otherwise
      */
     public boolean isEmpty() {
-        return Static.invoke(() -> {
-            Stream<T> stream = dataSource.get().stream();
-            for (Predicate<T> filter : filters) {
-                stream = stream.filter(filter);
-            }
-            return stream.findAny().isEmpty();
-        });
+        return Static.invoke(() -> stream().findAny().isEmpty());
     }
 
     /**
@@ -264,13 +242,7 @@ public abstract class AbstractQuery<T, Q extends AbstractQuery<T, Q>> {
      * @return true if any match, false otherwise
      */
     public boolean any(Predicate<T> predicate) {
-        return Static.invoke(() -> {
-            Stream<T> stream = dataSource.get().stream();
-            for (Predicate<T> filter : filters) {
-                stream = stream.filter(filter);
-            }
-            return stream.anyMatch(predicate);
-        });
+        return Static.invoke(() -> stream().anyMatch(predicate));
     }
 
     /**
@@ -279,13 +251,7 @@ public abstract class AbstractQuery<T, Q extends AbstractQuery<T, Q>> {
      * @return true if all match, false otherwise
      */
     public boolean all(Predicate<T> predicate) {
-        return Static.invoke(() -> {
-            Stream<T> stream = dataSource.get().stream();
-            for (Predicate<T> filter : filters) {
-                stream = stream.filter(filter);
-            }
-            return stream.allMatch(predicate);
-        });
+        return Static.invoke(() -> stream().allMatch(predicate));
     }
 
     /**
@@ -294,13 +260,7 @@ public abstract class AbstractQuery<T, Q extends AbstractQuery<T, Q>> {
      * @return true if none match, false otherwise
      */
     public boolean none(Predicate<T> predicate) {
-        return Static.invoke(() -> {
-            Stream<T> stream = dataSource.get().stream();
-            for (Predicate<T> filter : filters) {
-                stream = stream.filter(filter);
-            }
-            return stream.noneMatch(predicate);
-        });
+        return Static.invoke(() -> stream().noneMatch(predicate));
     }
 
     /**
@@ -308,37 +268,14 @@ public abstract class AbstractQuery<T, Q extends AbstractQuery<T, Q>> {
      * Executes filters and allows custom stream processing
      */
     public <R> R aggregate(Function<Stream<T>, R> aggregator) {
-        return Static.invoke(() -> {
-            Stream<T> stream = dataSource.get().stream();
-
-            for (Predicate<T> filter : filters) {
-                stream = stream.filter(filter);
-            }
-
-            return aggregator.apply(stream);
-        });
+        return Static.invoke(() -> aggregator.apply(stream()));
     }
 
     /**
      * Execute filters and process with custom collector
      */
     public <R> R collect(Collector<T, ?, R> collector) {
-        return Static.invoke(() -> {
-            Stream<T> stream = dataSource.get().stream();
-
-            for (Predicate<T> filter : filters) {
-                stream = stream.filter(filter);
-            }
-
-            if (!sorters.isEmpty()) {
-                Comparator<T> combined = sorters.stream()
-                        .reduce(Comparator::thenComparing)
-                        .orElse(null);
-                stream = stream.sorted(combined);
-            }
-
-            return stream.collect(collector);
-        });
+        return Static.invoke(() -> stream().collect(collector));
     }
 
     /**

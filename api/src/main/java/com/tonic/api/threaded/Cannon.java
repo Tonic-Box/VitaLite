@@ -116,7 +116,7 @@ public class Cannon
                 return false;
             }
             InventoryAPI.interact(ItemID.TWPART1, "Set-up");
-            Delays.waitUntil(Cannon::isPlaced, 30);
+            Delays.waitUntilTicks(Cannon::isPlaced, 30);
         }
 
         placed = isPlaced();
@@ -168,7 +168,7 @@ public class Cannon
 
         int balls = ballsLeft();
         TileObjectAPI.interact(cannon, "Fire");
-        Delays.waitUntil(() -> balls < ballsLeft(), 5);
+        Delays.waitUntilTicks(() -> balls < ballsLeft(), 5);
         return true;
     }
 
@@ -227,7 +227,7 @@ public class Cannon
             return false;
         }
         TileObjectAPI.interact(cannon, "Pick-up");
-        boolean pass = Delays.waitUntil(() -> !isPlaced(), 5);
+        boolean pass = Delays.waitUntilTicks(() -> !isPlaced(), 5);
         if(pass)
             placed = false;
         return pass;

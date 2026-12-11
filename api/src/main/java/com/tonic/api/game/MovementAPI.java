@@ -8,6 +8,7 @@ import com.tonic.services.ClickManager;
 import com.tonic.services.ClickPacket.ClickType;
 import com.tonic.services.mouse.ClickVisualizationOverlay;
 import net.runelite.api.Client;
+import net.runelite.api.Constants;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
 import net.runelite.api.coords.WorldArea;
@@ -134,8 +135,8 @@ public class MovementAPI {
     public static void walkAproxWorldPoint(WorldPoint worldPoint, int radius)
     {
 
-        int x = random.nextInt(radius * 2) + worldPoint.getX();
-        int y = random.nextInt(radius * 2) + worldPoint.getY();
+        int x = random.nextInt(radius * 2 + 1) - radius + worldPoint.getX();
+        int y = random.nextInt(radius * 2 + 1) - radius + worldPoint.getY();
         walkToWorldPoint(x, y);
     }
 
@@ -165,11 +166,11 @@ public class MovementAPI {
             WorldView worldView = client.getTopLevelWorldView();
             WorldPoint local = PlayerEx.getLocal().getWorldPoint();
             int distance = local.distanceTo(worldPoint);
-            int ratio = 100 / distance;
+            double ratio = 100.0 / distance;
             int xDiff = worldPoint.getX() - local.getX();
             int yDiff = worldPoint.getY() - local.getY();
-            int newX = (int) Math.round(local.getX() + xDiff * ratio + (yDiff * 0.75));
-            int newY = (int) Math.round(local.getY() + yDiff * ratio + (xDiff * 0.75));
+            int newX = (int) Math.round(local.getX() + xDiff * ratio);
+            int newY = (int) Math.round(local.getY() + yDiff * ratio);
             WorldPoint nwp = new WorldPoint(newX, newY, worldView.getPlane());
             walkToWorldPoint(nwp);
             return false;
@@ -189,8 +190,13 @@ public class MovementAPI {
         int y = target.getY();
         int plane = local.getPlane();
         WorldPoint dest = null;
+        int steps = 0;
         while(dest == null || !SceneAPI.isReachable(local, dest))
         {
+            if(steps++ >= Constants.SCENE_SIZE)
+            {
+                return;
+            }
             if(target.getX() > local.getX())
             {
                 x++;

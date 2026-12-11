@@ -1,12 +1,11 @@
 package com.tonic.api.threaded;
 
 import com.tonic.Static;
-import com.tonic.api.entities.NpcAPI;
-import com.tonic.data.wrappers.NpcEx;
 import com.tonic.data.wrappers.PlayerEx;
 import com.tonic.util.AsyncTask;
 import com.tonic.services.GameManager;
 import com.tonic.util.StackTraceUtil;
+import com.tonic.util.TaskCancelledException;
 import net.runelite.api.Client;
 import net.runelite.api.Player;
 
@@ -36,7 +35,7 @@ public class Delays
         {
             if(Thread.currentThread().isInterrupted() || AsyncTask._isCancelled())
             {
-                throw new RuntimeException("Task cancelled");
+                throw new TaskCancelledException();
             }
             wait(20);
         }
@@ -55,18 +54,18 @@ public class Delays
             throw new RuntimeException(msg);
         }
         if (AsyncTask._isCancelled()) {
-            throw new RuntimeException("Task cancelled");
+            throw new TaskCancelledException();
         }
         try {
             Thread.sleep(ms);
         } catch (InterruptedException e) {
             if (AsyncTask._isCancelled()) {
-                throw new RuntimeException("Task cancelled");
+                throw new TaskCancelledException();
             }
             Thread.currentThread().interrupt();
         }
         if (AsyncTask._isCancelled()) {
-            throw new RuntimeException("Task cancelled");
+            throw new TaskCancelledException();
         }
     }
 
@@ -80,7 +79,7 @@ public class Delays
         {
             if(Thread.currentThread().isInterrupted() || AsyncTask._isCancelled())
             {
-                throw new RuntimeException("Task cancelled");
+                throw new TaskCancelledException();
             }
             wait(100);
         }
@@ -91,8 +90,21 @@ public class Delays
      * @param condition the condition to be met
      * @param timeoutMS the maximum time to wait in milliseconds
      * @return true if the condition was met, false if the timeout was reached
+     * @deprecated an int literal picks the ticks overload; use waitUntilMillis
      */
+    @Deprecated
     public static boolean waitUntil(Supplier<Boolean> condition, long timeoutMS)
+    {
+        return waitUntilMillis(condition, timeoutMS);
+    }
+
+    /**
+     * Waits until the specified condition is true or the timeout is reached.
+     * @param condition the condition to be met
+     * @param timeoutMS the maximum time to wait in milliseconds
+     * @return true if the condition was met, false if the timeout was reached
+     */
+    public static boolean waitUntilMillis(Supplier<Boolean> condition, long timeoutMS)
     {
         long start = System.currentTimeMillis();
         while(!condition.get())
@@ -103,7 +115,7 @@ public class Delays
             }
             if(Thread.currentThread().isInterrupted() || AsyncTask._isCancelled())
             {
-                throw new RuntimeException("Task cancelled");
+                throw new TaskCancelledException();
             }
             wait(100);
         }
@@ -115,8 +127,21 @@ public class Delays
      * @param condition the condition to be met
      * @param ticks the maximum time to wait in game ticks
      * @return true if the condition was met, false if the timeout was reached
+     * @deprecated use waitUntilTicks
      */
+    @Deprecated
     public static boolean waitUntil(Supplier<Boolean> condition, int ticks)
+    {
+        return waitUntilTicks(condition, ticks);
+    }
+
+    /**
+     * Waits until the specified condition is true or the timeout is reached.
+     * @param condition the condition to be met
+     * @param ticks the maximum time to wait in game ticks
+     * @return true if the condition was met, false if the timeout was reached
+     */
+    public static boolean waitUntilTicks(Supplier<Boolean> condition, int ticks)
     {
         int end = GameManager.getTickCount() + ticks;
         while(!condition.get())
@@ -127,7 +152,7 @@ public class Delays
             }
             if(Thread.currentThread().isInterrupted() || AsyncTask._isCancelled())
             {
-                throw new RuntimeException("Task cancelled");
+                throw new TaskCancelledException();
             }
             wait(100);
         }

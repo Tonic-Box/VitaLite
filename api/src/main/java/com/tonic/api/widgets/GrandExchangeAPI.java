@@ -292,10 +292,13 @@ public class GrandExchangeAPI
         GrandExchangeSlot slot = GrandExchangeSlot.getBySlot(slotNumber);
         if(slot == null)
             return null;
+        int itemSlot = getItemSlot(itemId);
+        if(itemSlot == -1)
+            return null;
         TClient client = Static.getClient();
         Static.invoke(() -> {
             client.getPacketWriter().widgetActionPacket(1, slot.getId(), slot.getSellChild(), -1);
-            client.getPacketWriter().widgetActionPacket(1, InterfaceID.GeOffersSide.ITEMS, getItemSlot(itemId), itemId);
+            client.getPacketWriter().widgetActionPacket(1, InterfaceID.GeOffersSide.ITEMS, itemSlot, itemId);
 
             client.getPacketWriter().widgetActionPacket(1, InterfaceID.GeOffers.SETUP, 12, -1);
             client.getPacketWriter().resumeCountDialogueLongPacket(price);

@@ -1,6 +1,5 @@
 package com.tonic.api.handlers;
 
-import com.tonic.Static;
 import com.tonic.api.entities.NpcAPI;
 import com.tonic.api.entities.TileObjectAPI;
 import com.tonic.api.game.SceneAPI;
@@ -14,13 +13,9 @@ import com.tonic.queries.NpcQuery;
 import com.tonic.queries.TileObjectQuery;
 import com.tonic.services.ClickManager;
 import com.tonic.util.ClickManagerUtil;
-import com.tonic.util.Location;
 import com.tonic.util.handler.AbstractHandlerBuilder;
 import lombok.RequiredArgsConstructor;
-import net.runelite.api.Client;
-import net.runelite.api.NPC;
 import net.runelite.api.gameval.InterfaceID;
-
 import javax.annotation.Nullable;
 
 /**
@@ -60,7 +55,7 @@ public class BankBuilder extends AbstractHandlerBuilder<BankBuilder>
         add(context -> {
             if(BankAPI.isOpen())
             {
-                jump("end", context);
+                return jump("end", context);
             }
             NpcEx banker = new NpcQuery()
                     .withNameContains("Banker")
@@ -136,7 +131,7 @@ public class BankBuilder extends AbstractHandlerBuilder<BankBuilder>
     {
         add(() -> {
             ClickManagerUtil.queueClickBoxInterface(InterfaceID.Bankmain.DEPOSITINV);
-            BankAPI.depositAll();;
+            BankAPI.depositAll();
             ClickManager.clearClickBox();
         });
         return this;
