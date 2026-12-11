@@ -19,6 +19,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.NoSuchAlgorithmException;
 import java.util.HashMap;
 import java.util.List;
@@ -61,121 +62,77 @@ public class RLUpdater
         }
 
         Bootstrap bootstrap = new Gson().fromJson(bootstrapRes.body(), Bootstrap.class);
-        Artifact[] artifacts = bootstrap.getArtifacts();
 
         if (!Files.exists(REPOSITORY_DIR)) {
             Files.createDirectories(REPOSITORY_DIR);
         }
 
-        // Phase 1: Check if any artifact needs updating
-        boolean needsUpdate = false;
-        boolean isForcedVersion = false;
-        String forcedVersion = Static.getCliArgs().getTargetBootstrap();
         String version = bootstrap.getVersion();
+        String forcedVersion = Static.getCliArgs().getTargetBootstrap();
+        String target = forcedVersion != null && !forcedVersion.isEmpty() ? forcedVersion : version;
 
-        if(forcedVersion != null && !forcedVersion.isEmpty())
-        {
-            for (Artifact art : artifacts) {
-                if (!platformMatches(art)) {
-                    continue;
-                }
-                if(art.getName().contains(forcedVersion + ".jar"))
-                {
-                    isForcedVersion = true;
-                    break;
-                }
-            }
-
-            if(isForcedVersion)
-            {
-                System.out.println("Repository is up to date!");
-                return;
-            }
-            else
-            {
-                needsUpdate = true;
-            }
-        }
-
-        for (Artifact art : artifacts) {
+        Map<String, Artifact> expected = new HashMap<>();
+        for (Artifact art : bootstrap.getArtifacts()) {
             if (!platformMatches(art)) {
                 continue;
             }
+            Artifact wanted = new Artifact();
+            wanted.setName(art.getName().replace(version, target));
+            wanted.setPath(art.getPath().replace(version, target));
+            wanted.setHash(wanted.getName().equals(art.getName()) ? art.getHash() : null);
+            expected.put(wanted.getName(), wanted);
+        }
 
-            Path localFile = REPOSITORY_DIR.resolve(art.getName());
-
-            if (!Files.exists(localFile)) {
-                needsUpdate = true;
-                System.out.println("Missing artifact: " + art.getName());
-                break;
-            }
-
-            String localHash = HashUtil.computeSha256(localFile);
-            if (!localHash.equalsIgnoreCase(art.getHash())) {
-                needsUpdate = true;
-                System.out.println("Hash mismatch for " + art.getName());
-                break;
+        boolean updated = false;
+        List<Path> files;
+        try (Stream<Path> listing = Files.list(REPOSITORY_DIR))
+        {
+            files = listing.collect(Collectors.toList());
+        }
+        for (Path file : files)
+        {
+            Artifact art = expected.get(file.getFileName().toString());
+            if (art == null || (art.getHash() != null && !art.getHash().equalsIgnoreCase(HashUtil.computeSha256(file))))
+            {
+                delete(file);
+                updated = true;
             }
         }
 
-        // Phase 2: If update needed, nuke repository and re-download everything
-        if (needsUpdate) {
-            System.out.println("Updates detected, cleaning repository...");
-
-            // Delete all files in repository directory
-            if (Files.exists(REPOSITORY_DIR)) {
-                List<Path> files;
-                try (Stream<Path> listing = Files.list(REPOSITORY_DIR))
-                {
-                    files = listing.collect(Collectors.toList());
-                }
-                for (Path file : files)
-                {
-                    try
-                    {
-                        Files.delete(file);
-                        System.out.println("Deleted: " + file.getFileName());
-                    }
-                    catch (IOException e)
-                    {
-                        throw new IOException("Could not delete " + file.getFileName() + " to update RuneLite, as another client still has it open; close every VitaLite client and start again", e);
-                    }
-                }
+        for (Artifact art : expected.values()) {
+            Path localFile = REPOSITORY_DIR.resolve(art.getName());
+            if (Files.exists(localFile)) {
+                continue;
             }
 
-            // Download all artifacts fresh
-            for (Artifact art : artifacts) {
-                // Skip artifacts that don't match current platform
-                if (!platformMatches(art)) {
-                    System.out.println("Skipping " + art.getName() + " (platform mismatch)");
-                    continue;
-                }
+            System.out.println("Downloading " + art.getName());
+            Path part = REPOSITORY_DIR.resolve(art.getName() + ".part");
+            downloadFile(art.getPath(), part);
 
-                String artName = art.getName();
-                String path = art.getPath();
-                if(forcedVersion != null && !forcedVersion.isEmpty())
-                {
-                    System.out.println("Forcing version " + forcedVersion + " for artifact " + art.getName());
-                    artName = artName.replace(version, forcedVersion);
-                    path = path.replace(version, forcedVersion);
-                }
-
-                Path localFile = REPOSITORY_DIR.resolve(artName);
-
-                System.out.println("Downloading " + artName);
-                downloadFile(path, localFile);
-
-                String downloadedHash = HashUtil.computeSha256(localFile);
-                if (!downloadedHash.equalsIgnoreCase(art.getHash()) && forcedVersion == null) {
-                    throw new IOException("Hash mismatch for " + art.getName()
-                            + " (expected " + art.getHash()
-                            + ", got " + downloadedHash + ")");
-                }
+            String downloadedHash = HashUtil.computeSha256(part);
+            if (art.getHash() != null && !downloadedHash.equalsIgnoreCase(art.getHash())) {
+                Files.delete(part);
+                throw new IOException("Hash mismatch for " + art.getName()
+                        + " (expected " + art.getHash()
+                        + ", got " + downloadedHash + ")");
             }
+            Files.move(part, localFile, StandardCopyOption.REPLACE_EXISTING);
+            updated = true;
+        }
 
-            System.out.println("Repository updated successfully!");
-        } else {
-            System.out.println("Repository is up to date!");
+        System.out.println(updated ? "Repository updated to RuneLite " + target + "!" : "Repository is up to date!");
+    }
+
+    private static void delete(Path file) throws IOException
+    {
+        try
+        {
+            Files.delete(file);
+            System.out.println("Deleted: " + file.getFileName());
+        }
+        catch (IOException e)
+        {
+            throw new IOException("Could not delete " + file.getFileName() + " to update RuneLite, as another client still has it open; close every VitaLite client and start again", e);
         }
     }
 
