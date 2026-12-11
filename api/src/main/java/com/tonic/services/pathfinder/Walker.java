@@ -40,8 +40,8 @@ public class Walker
     private static CollisionMap collisionMap;
     @Getter
     private static ObjectMap objectMap;
-    private static boolean running = false;
-    private static WalkerPath currentPath = null;
+    private static volatile boolean running = false;
+    private static volatile WalkerPath currentPath = null;
 
     private Walker()
     {
@@ -99,16 +99,23 @@ public class Walker
     private static boolean voyage(StepHandler handler)
     {
         running = true;
-        while(handler.step())
+        try
         {
-            if(!running)
+            while(handler.step())
             {
-                BoatPathing.cancel();
-                return false;
+                if(!running)
+                {
+                    BoatPathing.cancel();
+                    return false;
+                }
+                Delays.tick();
             }
-            Delays.tick();
+            return BoatPathing.getState() == Sailing.State.ARRIVED;
         }
-        return BoatPathing.getState() == Sailing.State.ARRIVED;
+        finally
+        {
+            running = false;
+        }
     }
 
     /**
@@ -148,6 +155,10 @@ public class Walker
     }
 
     private static boolean walk(WorldPoint target, BooleanSupplier stopCondition) {
+        if(collisionMap == null)
+        {
+            return false;
+        }
         target = collisionMap.nearestWalkableEuclidean(target, 5);
         WalkerPath walkerPath = WalkerPath.get(target);
         return walk(walkerPath, stopCondition);
@@ -160,22 +171,26 @@ public class Walker
 
     private static boolean walk(WalkerPath walkerPath, BooleanSupplier stopCondition)
     {
-        currentPath = walkerPath;
         if(running)
         {
             Logger.warn("[Pathfinder] Already walking!");
             return false;
         }
+        if(walkerPath.getSteps().isEmpty())
+        {
+            return false;
+        }
+        currentPath = walkerPath;
         try
         {
-            WorldPoint end = currentPath.getSteps().get(currentPath.getSteps().size() - 1).getPosition();
+            WorldPoint end = walkerPath.getSteps().get(walkerPath.getSteps().size() - 1).getPosition();
             running = true;
             if(stopCondition.getAsBoolean())
             {
                 cancel();
                 return true;
             }
-            while(currentPath.step())
+            while(walkerPath.step())
             {
                 if(stopCondition.getAsBoolean())
                 {
@@ -205,8 +220,6 @@ public class Walker
                     timeout--;
                     if(!SceneAPI.isReachable(PlayerEx.getLocal().getWorldPoint(), end))
                     {
-                        walkTo(end);
-                        GameManager.clearPathPoints();
                         return false;
                     }
                     MovementAPI.walkToWorldPoint(end);
@@ -215,14 +228,12 @@ public class Walker
                 worldPoint = PlayerEx.getLocal().getWorldPoint();
                 if(!running)
                 {
-                    currentPath.shutdown();
-                    GameManager.clearPathPoints();
                     return false;
                 }
             }
         }
         finally {
-            currentPath.shutdown();
+            walkerPath.shutdown();
             currentPath = null;
             GameManager.clearPathPoints();
             running = false;
@@ -233,9 +244,10 @@ public class Walker
     public static void cancel()
     {
         running = false;
-        if(currentPath != null)
+        WalkerPath path = currentPath;
+        if(path != null)
         {
-            currentPath.cancel();
+            path.cancel();
             currentPath = null;
         }
         GameManager.clearPathPoints();

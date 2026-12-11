@@ -55,7 +55,6 @@ import java.awt.*;
 import java.util.*;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.ArrayDeque;
@@ -78,13 +77,13 @@ public class GameManager extends Overlay {
     private static int lastUpdatePlayers = 0;
     private static int lastUpdateNpcs = 0;
     private static int lastUpdateTileItems = 0;
-    private static final List<TileObjectEx> tileObjects = new ArrayList<>();
-    private static final List<NpcEx> npcs = new ArrayList<>();
-    private static final List<PlayerEx> players = new ArrayList<>();
-    private static final List<TileItemEx> tileItemCache = new CopyOnWriteArrayList<>();
+    private static volatile List<TileObjectEx> tileObjects = new ArrayList<>();
+    private static volatile List<NpcEx> npcs = new ArrayList<>();
+    private static volatile List<PlayerEx> players = new ArrayList<>();
+    private static volatile List<TileItemEx> tileItemCache = new ArrayList<>();
     @Setter
     @Getter
-    private static WalkerPath walkerPath;
+    private static volatile WalkerPath walkerPath;
     private static volatile StepHandler sailingPath;
     private static final Set<Integer> worldViews = ConcurrentHashMap.newKeySet();
 
@@ -104,18 +103,19 @@ public class GameManager extends Overlay {
 
         if (lastUpdatePlayers < client.getTickCount())
         {
-            players.clear();
+            List<PlayerEx> fresh = new ArrayList<>();
             for(int id : worldViews)
             {
                 WorldView wv = client.getWorldView(id);
                 if(wv == null)
                     continue;
-                players.addAll(Static.invoke(() ->
+                fresh.addAll(Static.invoke(() ->
                         wv.players().stream()
                                 .map(PlayerEx::new)
                                 .collect(Collectors.toList())
                 ));
             }
+            players = fresh;
             lastUpdatePlayers = client.getTickCount();
         }
 
@@ -128,18 +128,19 @@ public class GameManager extends Overlay {
 
         if (lastUpdateNpcs < client.getTickCount())
         {
-            npcs.clear();
+            List<NpcEx> fresh = new ArrayList<>();
             for(int id : worldViews)
             {
                 WorldView wv = client.getWorldView(id);
                 if(wv == null)
                     continue;
-                npcs.addAll(Static.invoke(() ->
+                fresh.addAll(Static.invoke(() ->
                         wv.npcs().stream()
                                 .map(NpcEx::new)
                                 .collect(Collectors.toList())
                 ));
             }
+            npcs = fresh;
             lastUpdateNpcs = client.getTickCount();
         }
 
@@ -209,9 +210,7 @@ public class GameManager extends Overlay {
 
         if (lastUpdateTileObjects < client.getTickCount())
         {
-            tileObjects.clear();
-
-            ArrayList<TileObjectEx> objects = Static.invoke(() -> {
+            tileObjects = Static.invoke(() -> {
                 ArrayList<TileObjectEx> temp = new ArrayList<>();
                 for(int wv : worldViews)
                 {
@@ -248,7 +247,6 @@ public class GameManager extends Overlay {
                 return temp;
             });
 
-            tileObjects.addAll(objects);
             lastUpdateTileObjects = client.getTickCount();
         }
 
@@ -265,8 +263,7 @@ public class GameManager extends Overlay {
         Client client = Static.getClient();
         if(lastUpdateTileItems < client.getTickCount())
         {
-            tileItemCache.clear();
-            tileItemCache.addAll(Static.invoke(() -> {
+            tileItemCache = Static.invoke(() -> {
                 ArrayList<TileItemEx> temp = new ArrayList<>();
                 WorldView wv = client.getTopLevelWorldView();
                 Tile[][] value = wv.getScene().getTiles()[wv.getPlane()];
@@ -292,7 +289,7 @@ public class GameManager extends Overlay {
                     }
                 }
                 return temp;
-            }));
+            });
 
             lastUpdateTileItems = client.getTickCount();
         }
@@ -539,7 +536,8 @@ public class GameManager extends Overlay {
         Client tickClient = Static.getClient();
         Player local = tickClient.getLocalPlayer();
         PlayerMotion.tick(local == null ? null : local.getWorldLocation());
-        if(walkerPath != null && !walkerPath.step())
+        WalkerPath walking = walkerPath;
+        if(walking != null && !walking.step())
         {
             walkerPath = null;
         }
@@ -728,7 +726,8 @@ public class GameManager extends Overlay {
         if(SailingAPI.isOnBoat())
             return;
 
-        if(walkerPath == null)
+        WalkerPath walking = walkerPath;
+        if(walking == null)
         {
             client.getMenu().createMenuEntry(0)
                     .setOption("Walk ")
@@ -751,7 +750,7 @@ public class GameManager extends Overlay {
                     .setParam1(event.getActionParam1())
                     .setIdentifier(event.getIdentifier())
                     .setType(MenuAction.RUNELITE)
-                    .onClick(e -> walkerPath.cancel());
+                    .onClick(e -> walking.cancel());
         }
 
 

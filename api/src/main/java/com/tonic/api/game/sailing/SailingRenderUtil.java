@@ -49,7 +49,6 @@ public class SailingRenderUtil
     private static final float NEAR = 50f;
     private static final int MINIMAP_RADIUS = 76;
     private static final int MINIMAP_REACH = 64 << FINE_SHIFT;
-    private static final float ANGLE_TO_RADIANS = (float) (2 * Math.PI / 2048);
 
     /**
      * Draws the hull at the boat's real angle, its calibrated inset dashed, and any cells it overlaps land in red
@@ -424,17 +423,16 @@ public class SailingRenderUtil
     {
         WorldView top = client.getTopLevelWorldView();
         LocalPoint local = new LocalPoint(fineX - (top.getBaseX() << FINE_SHIFT), fineY - (top.getBaseY() << FINE_SHIFT), top);
-        if (!local.isInScene())
+        if (!inScene(local, top))
         {
             return null;
         }
 
-        boolean gpu = client.isGpu();
-        float x = local.getX() - (gpu ? client.getCameraFpX() : client.getCameraX());
-        float y = local.getY() - (gpu ? client.getCameraFpY() : client.getCameraY());
-        float z = Perspective.getTileHeight(client, local, top.getPlane()) - (gpu ? client.getCameraFpZ() : client.getCameraZ());
-        float pitch = gpu ? client.getCameraFpPitch() : client.getCameraPitch() * ANGLE_TO_RADIANS;
-        float yaw = gpu ? client.getCameraFpYaw() : client.getCameraYaw() * ANGLE_TO_RADIANS;
+        float x = local.getX() - client.getCameraFpX();
+        float y = local.getY() - client.getCameraFpY();
+        float z = Perspective.getTileHeight(client, local, top.getPlane()) - client.getCameraFpZ();
+        float pitch = client.getCameraFpPitch();
+        float yaw = client.getCameraFpYaw();
         float pitchSin = (float) Math.sin(pitch);
         float pitchCos = (float) Math.cos(pitch);
         float yawSin = (float) Math.sin(yaw);
@@ -443,6 +441,11 @@ public class SailingRenderUtil
         float x1 = x * yawCos + y * yawSin;
         float y1 = y * yawCos - x * yawSin;
         return new float[]{x1, z * pitchCos - y1 * pitchSin, y1 * pitchCos + z * pitchSin};
+    }
+
+    private static boolean inScene(LocalPoint local, WorldView view)
+    {
+        return local.getX() >= 0 && local.getX() < view.getSizeX() << FINE_SHIFT && local.getY() >= 0 && local.getY() < view.getSizeY() << FINE_SHIFT;
     }
 
     private static float[] toNear(float[] behind, float[] ahead)
@@ -461,7 +464,7 @@ public class SailingRenderUtil
         Client client = Static.getClient();
         WorldView top = client.getTopLevelWorldView();
         LocalPoint local = new LocalPoint(fineX - (top.getBaseX() << FINE_SHIFT), fineY - (top.getBaseY() << FINE_SHIFT), top);
-        if (!local.isInScene())
+        if (!inScene(local, top))
         {
             return null;
         }

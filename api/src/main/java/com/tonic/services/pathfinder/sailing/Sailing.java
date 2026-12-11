@@ -30,6 +30,7 @@ import java.util.concurrent.Executors;
 public final class Sailing
 {
     private static final Object LOCK = new Object();
+    private static final Object LOADING = new Object();
     private static final Executor PLANNING = Executors.newSingleThreadExecutor(runnable ->
     {
         Thread thread = new Thread(runnable, "sea-planner");
@@ -301,7 +302,7 @@ public final class Sailing
      */
     public SeaMap sea()
     {
-        synchronized (LOCK)
+        synchronized (LOADING)
         {
             if (sea == null)
             {
@@ -333,7 +334,7 @@ public final class Sailing
      */
     public SeaGraph graph()
     {
-        synchronized (LOCK)
+        synchronized (LOADING)
         {
             if (graph == null)
             {
@@ -356,7 +357,7 @@ public final class Sailing
      */
     public SeaPlanner planner()
     {
-        synchronized (LOCK)
+        synchronized (LOADING)
         {
             if (planner == null)
             {

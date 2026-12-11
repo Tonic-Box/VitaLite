@@ -10,8 +10,10 @@ import net.runelite.http.api.worlds.WorldType;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -344,8 +346,14 @@ final class WorldSelectModel
             }
             (favourites.contains(world.getId()) ? shownFavourites : shownOthers).add(world);
         }
-        shownFavourites.sort(sorter.comparator(pings));
-        shownOthers.sort(sorter.comparator(pings));
+        Map<Integer, Integer> measured = new HashMap<>();
+        for (World world : worlds)
+        {
+            measured.put(world.getId(), pings.applyAsInt(world.getId()));
+        }
+        Comparator<World> listed = sorter.comparator(measured::get);
+        shownFavourites.sort(listed);
+        shownOthers.sort(listed);
         listing = new Listing(source != null, Collections.unmodifiableList(shownFavourites), Collections.unmodifiableList(shownOthers), Collections.unmodifiableMap(modeCounts), Collections.unmodifiableMap(regionCounts));
     }
 

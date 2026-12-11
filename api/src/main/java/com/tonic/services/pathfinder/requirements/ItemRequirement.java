@@ -88,7 +88,7 @@ public class ItemRequirement implements Requirement
             }
             if (equipped == null || !equipped)
             {
-                total += InventoryAPI.getCount(counts);
+                total += InventoryAPI.getCount(counts, false);
             }
         }
         return total >= amount;

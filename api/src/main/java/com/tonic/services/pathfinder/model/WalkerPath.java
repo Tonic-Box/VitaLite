@@ -437,7 +437,7 @@ public class WalkerPath
         int routeSteps = routeStepsTo(distances, here, dest);
         if (!onRoute(distances, dest, routeSteps))
         {
-            note("next tile " + dest + " off route from " + here + ": live walk " + distances.to(dest) + ", route allows " + (routeSteps + DETOUR_SLACK) + ", moving=" + MovementAPI.isMoving());
+            //note("next tile " + dest + " off route from " + here + ": live walk " + distances.to(dest) + ", route allows " + (routeSteps + DETOUR_SLACK) + ", moving=" + MovementAPI.isMoving());
             if (skipBlockedSteps(distances, routeSteps))
             {
                 return !isDone();
@@ -762,7 +762,7 @@ public class WalkerPath
      */
     private void repath(String why)
     {
-        Logger.info("[Pathfinder] Replanning: " + why);
+        //Logger.info("[Pathfinder] Replanning: " + why);
         lastNote = null;
         steps.clear();
         passed = null;
@@ -874,8 +874,7 @@ public class WalkerPath
                 Walker.Setting.consumeStaminaThreshold = Walker.Setting.consumeStaminaRange.randomEnclosed();
             }
         }
-
-        if (energy <= Walker.Setting.toggleRunThreshold)
+        else if (energy <= Walker.Setting.toggleRunThreshold && !MovementAPI.staminaInEffect())
         {
             ItemEx stamina = InventoryAPI.getItem(i -> ArrayUtils.contains(STAMINA, i.getId()));
             if (stamina != null)

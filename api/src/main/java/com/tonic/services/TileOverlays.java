@@ -1,6 +1,8 @@
 package com.tonic.services;
 
 import com.tonic.Static;
+import com.tonic.services.pathfinder.sailing.Sailing;
+import com.tonic.services.pathfinder.sailing.sea.SeaRoute;
 import com.tonic.api.game.sailing.SailingAPI;
 import com.tonic.data.wrappers.TileObjectEx;
 import com.tonic.services.ground.GroundCanvas;
@@ -21,6 +23,8 @@ import java.util.List;
  */
 public class TileOverlays implements GroundOverlay
 {
+    private static final Color BOAT_ROUTE_COLOR = new Color(0, 220, 255);
+    private static final Color BOAT_GOAL_FILL = new Color(0, 220, 255, 60);
     private static final int[][] SIDES = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
     private static final TileSide[] SIDE_NAMES = {TileSide.NORTH, TileSide.EAST, TileSide.SOUTH, TileSide.WEST};
     private int interactableTick = -1;
@@ -47,6 +51,11 @@ public class TileOverlays implements GroundOverlay
             drawPath(canvas, testPoints, Color.MAGENTA, onBoat);
         }
 
+        if(onBoat && Static.getVitaConfig().getDrawBoatRoute())
+        {
+            drawBoatRoute(canvas);
+        }
+
         if(onBoat || !Static.getVitaConfig().shouldDrawWalkerPath())
             return;
 
@@ -54,6 +63,22 @@ public class TileOverlays implements GroundOverlay
         if(pathPoints != null && !pathPoints.isEmpty())
         {
             drawPath(canvas, pathPoints, Color.CYAN, false);
+        }
+    }
+
+    private void drawBoatRoute(GroundCanvas canvas)
+    {
+        SeaRoute route = Sailing.get().currentRoute();
+        if(route == null || route.isEmpty())
+        {
+            return;
+        }
+
+        canvas.path(route.tiles(), BOAT_ROUTE_COLOR, GroundCanvas.THIN);
+        WorldPoint goal = route.goal();
+        if(goal != null)
+        {
+            canvas.fillTile(goal.getX(), goal.getY(), goal.getPlane(), BOAT_GOAL_FILL);
         }
     }
 

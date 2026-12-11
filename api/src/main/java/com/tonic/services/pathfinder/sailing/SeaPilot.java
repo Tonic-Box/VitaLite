@@ -383,6 +383,10 @@ final class SeaPilot
             }
             if (!waitingStill(pose))
             {
+                if (pending != null)
+                {
+                    pending.cancel(false);
+                }
                 pending = plan(pose, hull, avoidedTiles, obstacles, at);
                 pendingTick = world.tick();
                 pendingStillAt = sailing.speed() == 0 ? pose : null;
@@ -397,9 +401,18 @@ final class SeaPilot
         }
         if (pending != null && pending.isDone() && (pendingTick == world.tick() || waitingStill(pose)))
         {
-            Choice choice = pending.join();
+            CompletableFuture<Choice> made = pending;
             pending = null;
-            take(choice, pose);
+            if (made.isCompletedExceptionally())
+            {
+                made.exceptionally(failure ->
+                {
+                    world.note("[sailing] planning failed: " + failure);
+                    return null;
+                });
+                return;
+            }
+            take(made.join(), pose);
             return;
         }
         if (System.nanoTime() - tickStarted > LATE_NANOS && route != null)

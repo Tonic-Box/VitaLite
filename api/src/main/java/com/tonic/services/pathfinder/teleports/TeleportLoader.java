@@ -49,13 +49,8 @@ public class TeleportLoader {
                         continue;
                     }
 
-                    if (tele == TeleportItem.ROYAL_SEED_POD) {
-                        if (GameAPI.getWildyLevel() <= 30) {
-                            teleports.add(itemTeleport(tele));
-                        }
-                    }
-
-                    if (GameAPI.getWildyLevel() <= 20) {
+                    int wildyLimit = tele == TeleportItem.ROYAL_SEED_POD ? 30 : 20;
+                    if (GameAPI.getWildyLevel() <= wildyLimit) {
                         teleports.add(itemTeleport(tele));
                     }
                 }

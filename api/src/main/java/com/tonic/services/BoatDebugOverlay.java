@@ -12,7 +12,7 @@ import java.awt.Dimension;
 import java.awt.Graphics2D;
 
 /**
- * Sailing debug drawing while on a boat: hull, deck, sea cells, sea graph, route and predicted track, each behind its own setting.
+ * Sailing debug drawing while on a boat: hull, deck, sea cells, sea graph and predicted track, each behind its own setting.
  */
 final class BoatDebugOverlay extends Overlay
 {
@@ -50,10 +50,6 @@ final class BoatDebugOverlay extends Overlay
         if (config.getDrawSeaGraph())
         {
             SailingRenderUtil.renderSeaGraph(graphics);
-        }
-        if (config.getDrawBoatRoute())
-        {
-            SailingRenderUtil.renderRoute(graphics);
         }
         if (config.getDrawBoatTrack())
         {
