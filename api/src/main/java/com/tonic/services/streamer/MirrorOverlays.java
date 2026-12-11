@@ -87,7 +87,7 @@ public final class MirrorOverlays
         renderer = overlayRenderer;
         overlay = drawn;
         real = new Point(location);
-        if (!StockContent.isStock(drawn))
+        if (!StockContent.isStock(drawn) || MirrorInfoBoxes.hidesAll(drawn))
         {
             kind = Kind.HIDDEN;
             return MirrorHiding.hide(graphics);

@@ -363,6 +363,7 @@ public final class HubService {
                 put(repoOf(installed.repo, required), required);
             }
         }
+        Path fetched = fetch(plugin);
         List<String> reload = dependents(id, state.installed.values());
         for (String dependent : reload) {
             PluginReloader.unloadPlugin(new File(state.installed.get(dependent).file));
@@ -371,10 +372,11 @@ public final class HubService {
             for (int index = reload.size() - 1; index >= 0; index--) {
                 load(state.installed.get(reload.get(index)));
             }
+            Files.deleteIfExists(fetched);
             throw new IllegalStateException(plugin.displayName() + " would not stop, so it was not updated");
         }
         boolean later = !remove(installed);
-        put(installed.repo, plugin);
+        place(installed.repo, plugin, fetched);
         for (int index = reload.size() - 1; index >= 0; index--) {
             load(state.installed.get(reload.get(index)));
         }
@@ -384,6 +386,10 @@ public final class HubService {
     }
 
     private void put(String repoUrl, HubPlugin plugin) throws Exception {
+        place(repoUrl, plugin, fetch(plugin));
+    }
+
+    private Path fetch(HubPlugin plugin) throws Exception {
         if (!HubVersions.runs(plugin.minVita)) {
             throw new IllegalStateException(plugin.displayName() + " needs VitaLite " + plugin.minVita + " or newer");
         }
@@ -393,6 +399,10 @@ public final class HubService {
             Files.deleteIfExists(temporary);
             throw new IllegalStateException(plugin.displayName() + " did not match its published hash; nothing was installed");
         }
+        return temporary;
+    }
+
+    private void place(String repoUrl, HubPlugin plugin, Path temporary) throws Exception {
         Path jar = HubState.PLUGINS.resolve(plugin.id + "-" + plugin.version + ".jar");
         Files.createDirectories(jar.getParent());
         Files.move(temporary, jar, StandardCopyOption.REPLACE_EXISTING);

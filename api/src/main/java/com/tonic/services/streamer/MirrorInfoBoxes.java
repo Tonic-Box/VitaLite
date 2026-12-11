@@ -1,6 +1,7 @@
 package com.tonic.services.streamer;
 
 import com.google.common.collect.MapMaker;
+import com.tonic.Logger;
 import com.tonic.Static;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.ui.overlay.Overlay;
@@ -79,22 +80,28 @@ public final class MirrorInfoBoxes
     }
 
     /**
+     * @param overlay an overlay
+     * @return whether it is an InfoBox panel whose boxes cannot be told apart, so none of it is shown
+     */
+    static boolean hidesAll(Overlay overlay)
+    {
+        return overlay instanceof InfoBoxOverlay && !resolve();
+    }
+
+    /**
      * @param entry a right-click entry of an InfoBox panel
-     * @return whether it belongs to an InfoBox that is not stock
+     * @return whether it belongs to an InfoBox that is not stock, or to any InfoBox when they cannot be told apart
      */
     static boolean ownsHidden(OverlayMenuEntry entry)
     {
-        if (!resolve())
-        {
-            return false;
-        }
+        boolean readable = resolve();
         for (InfoBox box : Static.getInjector().getInstance(InfoBoxManager.class).getInfoBoxes())
         {
             for (OverlayMenuEntry boxEntry : box.getMenuEntries())
             {
                 if (boxEntry == entry)
                 {
-                    return !isStock(box);
+                    return !readable || !isStock(box);
                 }
             }
         }
@@ -130,7 +137,7 @@ public final class MirrorInfoBoxes
         }
         catch (ReflectiveOperationException e)
         {
-            broken = true;
+            fail(e);
             mirrorSizes.put(overlay, new Dimension());
             return new Dimension();
         }
@@ -154,7 +161,7 @@ public final class MirrorInfoBoxes
             }
             catch (ReflectiveOperationException e)
             {
-                broken = true;
+                fail(e);
             }
         }
         Dimension size = drawn == null ? new Dimension() : drawn;
@@ -175,8 +182,8 @@ public final class MirrorInfoBoxes
         }
         catch (ReflectiveOperationException | RuntimeException e)
         {
-            broken = true;
-            return true;
+            fail(e);
+            return false;
         }
     }
 
@@ -198,8 +205,17 @@ public final class MirrorInfoBoxes
         }
         catch (ReflectiveOperationException | RuntimeException e)
         {
-            broken = true;
+            fail(e);
             return false;
         }
+    }
+
+    private static void fail(Exception cause)
+    {
+        if (!broken)
+        {
+            Logger.error("Streamer mirror cannot tell InfoBoxes apart, so it shows none: " + cause);
+        }
+        broken = true;
     }
 }

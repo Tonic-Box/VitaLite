@@ -5,6 +5,7 @@ import lombok.Getter;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.ObjectInputFilter;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.DatagramPacket;
@@ -41,6 +42,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class Channel
 {
 	private static final int BUFFER_SIZE = 65536;
+	private static final ObjectInputFilter MESSAGE_FILTER = ObjectInputFilter.Config.createFilter("com.tonic.services.ipc.Message;java.lang.*;java.util.*;maxdepth=16;maxrefs=10000;maxarray=" + BUFFER_SIZE + ";maxbytes=" + BUFFER_SIZE + ";!*");
 
 	@Getter
 	private final String clientId;
@@ -301,6 +303,7 @@ public class Channel
 		try (ByteArrayInputStream bis = new ByteArrayInputStream(data);
 		     ObjectInputStream ois = new ObjectInputStream(bis))
 		{
+			ois.setObjectInputFilter(MESSAGE_FILTER);
 			return (Message) ois.readObject();
 		}
 	}

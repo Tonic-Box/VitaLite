@@ -71,11 +71,11 @@ public final class StreamerMode
             {
                 window = new StreamerMirrorWindow();
                 Static.invoke(StreamerMode::resetDrawState);
+                MirrorChat.start();
+                MirrorNames.start();
                 MirrorFrames.open(window::frameReady);
                 Streamer.active = true;
                 HdMirror.start();
-                MirrorChat.start();
-                MirrorNames.start();
                 window.open();
             }
             catch (RuntimeException e)

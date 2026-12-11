@@ -15,15 +15,10 @@ public final class SocksProxyUtil {
     }
 
     public static void setProxy(String host, int port, String username, String password) {
-        System.setProperty("socksProxyHost", host);
-        System.setProperty("socksProxyPort", String.valueOf(port));
+        Proxy candidate = new Proxy(Proxy.Type.SOCKS, new InetSocketAddress(host, port));
+        boolean authenticated = username != null && password != null;
 
-        proxy = new Proxy(Proxy.Type.SOCKS, new InetSocketAddress(host, port));
-
-        if (username != null && password != null) {
-            System.setProperty("java.net.socks.username", username);
-            System.setProperty("java.net.socks.password", password);
-
+        if (authenticated) {
             auth = new PasswordAuthentication(username, password.toCharArray());
 
             Authenticator.setDefault(new Authenticator() {
@@ -37,7 +32,23 @@ public final class SocksProxyUtil {
             });
         }
 
-        verify();
+        try {
+            verify(host, String.valueOf(port), candidate);
+        } catch (IllegalStateException e) {
+            if (authenticated) {
+                auth = null;
+                Authenticator.setDefault(null);
+            }
+            throw e;
+        }
+
+        proxy = candidate;
+        System.setProperty("socksProxyHost", host);
+        System.setProperty("socksProxyPort", String.valueOf(port));
+        if (authenticated) {
+            System.setProperty("java.net.socks.username", username);
+            System.setProperty("java.net.socks.password", password);
+        }
     }
 
     public static Proxy getProxy() {
@@ -71,6 +82,10 @@ public final class SocksProxyUtil {
             throw new IllegalStateException("SOCKS proxy not configured");
         }
 
+        verify(host, port, proxy);
+    }
+
+    private static void verify(String host, String port, Proxy proxy) {
         // Direct socket to proxy server (bypasses JVM proxy settings)
         try (Socket socket = new Socket(Proxy.NO_PROXY)) {
             socket.connect(new InetSocketAddress(host, Integer.parseInt(port)), 3000);

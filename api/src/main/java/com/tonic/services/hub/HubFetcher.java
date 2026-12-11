@@ -16,6 +16,7 @@ import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
+import java.util.regex.Pattern;
 
 /**
  * Downloads repositories' manifests and plugin jars. The official manifest must carry a valid signature and a sequence no
@@ -24,6 +25,7 @@ import java.time.Duration;
 public final class HubFetcher {
     private static final Path CACHE = HubState.DIR.resolve("cache");
     private static final Gson GSON = new Gson();
+    private static final Pattern FILE_NAME_SAFE = Pattern.compile("[A-Za-z0-9._-]+");
     private static final HttpClient HTTP = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(15))
             .followRedirects(HttpClient.Redirect.NORMAL)
@@ -104,7 +106,7 @@ public final class HubFetcher {
         if (manifest == null || manifest.plugins == null) {
             throw new IllegalStateException("plugins.json lists no plugins");
         }
-        manifest.plugins.removeIf(plugin -> plugin == null || plugin.id == null || plugin.url == null || plugin.sha256 == null || plugin.version == null);
+        manifest.plugins.removeIf(plugin -> plugin == null || plugin.id == null || plugin.url == null || plugin.sha256 == null || plugin.version == null || !FILE_NAME_SAFE.matcher(plugin.id).matches() || !FILE_NAME_SAFE.matcher(plugin.version).matches());
         if (repo.official) {
             HubState state = HubState.get();
             synchronized (state) {
