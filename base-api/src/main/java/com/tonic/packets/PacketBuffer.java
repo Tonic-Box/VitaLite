@@ -627,7 +627,7 @@ public class PacketBuffer {
         } else {
             int temp = TextUtil.encodeStringCp1252(var, 0, var.length(), payload.array(), offset);
             offset += temp;
-            trueLength += temp;
+            trueLength += temp + 1;
             payload.setByte(offset++, 0);
         }
     }
@@ -641,14 +641,14 @@ public class PacketBuffer {
             payload.setByte(offset++, 0);
             offset += TextUtil.encodeStringCp1252(var, 0, var.length(), payload.array(), offset);
             payload.setByte(offset++, 0);
-            trueLength += var.length();
+            trueLength += var.length() + 2;
         }
     }
 
     @Override
     public String toString() {
         StringBuilder hex = new StringBuilder(trueLength * 2);
-        for(int i = 0; i < trueLength; i += 2)
+        for(int i = 0; i < trueLength; i++)
             hex.append(String.format("%02x", payload.getByte(i)));
         return hex.toString().toUpperCase();
     }

@@ -256,14 +256,16 @@ public class MouseMovementBuffer
      */
     private void checkFlush()
     {
+        boolean due;
         synchronized (lock)
         {
             // Flush when: dragging (button held) OR buffer reaches 40 samples
             // Button press triggers forceFlush() from ClickManager before click packet
-            if (isDragging || index >= FLUSH_THRESHOLD)
-            {
-                flush();
-            }
+            due = isDragging || index >= FLUSH_THRESHOLD;
+        }
+        if (due)
+        {
+            flush();
         }
     }
 
@@ -273,6 +275,7 @@ public class MouseMovementBuffer
      */
     private void flush()
     {
+        EncodedMousePacket packet;
         synchronized (lock)
         {
             if (index == 0)
@@ -280,75 +283,43 @@ public class MouseMovementBuffer
                 return;
             }
 
-            EncodedMousePacket packet = null;
-
             try
             {
-                long flushStartTime = System.currentTimeMillis();
-
                 List<MouseDataPoint> points = new ArrayList<>(index);
                 for (int i = 0; i < index; i++)
                 {
                     points.add(new MouseDataPoint(xs[i], ys[i], millis[i]));
                 }
 
-                MouseMovementSequence sequence = new MouseMovementSequence(points);
-                packet = MousePacketEncoder.encode(sequence);
-
+                packet = MousePacketEncoder.encode(new MouseMovementSequence(points));
+                lastFlushTime = System.currentTimeMillis();
                 if (packet == null)
                 {
                     index = 0;
-                    lastFlushTime = flushStartTime;
                     return;
                 }
 
-                EncodedMousePacket finalPacket = packet;
-                boolean await = Static.invoke(() -> {
-                    try
-                    {
-                        if (finalPacket.getSamplesEncoded() > 0)
-                        {
-                            sendPacket(finalPacket);
-
-                            int consumed = finalPacket.getSamplesEncoded();
-                            if (consumed >= index)
-                            {
-                                index = 0;
-                            }
-                            else
-                            {
-                                index -= consumed;
-                                System.arraycopy(xs, consumed, xs, 0, index);
-                                System.arraycopy(ys, consumed, ys, 0, index);
-                                System.arraycopy(millis, consumed, millis, 0, index);
-                            }
-
-                            lastFlushTime = flushStartTime;
-                        }
-                        else
-                        {
-                            finalPacket.getBuffer().dispose();
-                        }
-                    }
-                    catch (Exception e)
-                    {
-                        finalPacket.getBuffer().dispose();
-                        Logger.error("MouseMovementBuffer: Send packet failed: " + e.getMessage());
-                        index = 0; // Clear buffer on error
-                    }
-                    return true;
-                });
+                int consumed = packet.getSamplesEncoded();
+                if (consumed >= index)
+                {
+                    index = 0;
+                }
+                else
+                {
+                    index -= consumed;
+                    System.arraycopy(xs, consumed, xs, 0, index);
+                    System.arraycopy(ys, consumed, ys, 0, index);
+                    System.arraycopy(millis, consumed, millis, 0, index);
+                }
             }
             catch (Exception e)
             {
-                if (packet != null)
-                {
-                    packet.getBuffer().dispose();
-                }
                 Logger.error("MouseMovementBuffer: Flush failed: " + e.getMessage());
                 index = 0;
+                return;
             }
         }
+        sendPacket(packet);
     }
 
     /**

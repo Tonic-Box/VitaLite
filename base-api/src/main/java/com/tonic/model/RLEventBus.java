@@ -54,8 +54,7 @@ public class RLEventBus
     public void unregister(Object listener) {
         try
         {
-            Class<?> listenerClass = listener.getClass();
-            ReflectUtil.getMethod(eventBus, "unregister", new Class[]{listenerClass}, new Object[]{listener});
+            ReflectUtil.getMethod(eventBus, "unregister", new Class[]{Object.class}, new Object[]{listener});
         }
         catch (Exception e)
         {

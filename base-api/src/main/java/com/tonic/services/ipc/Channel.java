@@ -1,6 +1,7 @@
 package com.tonic.services.ipc;
 
 import com.tonic.Logger;
+import lombok.Getter;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -11,7 +12,6 @@ import java.net.InetAddress;
 import java.net.MulticastSocket;
 import java.net.NetworkInterface;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
@@ -42,7 +42,9 @@ public class Channel
 {
 	private static final int BUFFER_SIZE = 65536;
 
+	@Getter
 	private final String clientId;
+	@Getter
 	private final String clientName;
 	private final int port;
 	private final String multicastGroup;
@@ -52,11 +54,7 @@ public class Channel
 	private MulticastSocket socket;
 	private InetAddress group;
 	private final AtomicBoolean running = new AtomicBoolean(false);
-	private final ExecutorService executor = Executors.newSingleThreadExecutor(r -> {
-		Thread t = new Thread(r, "IPC-Channel-Receiver");
-		t.setDaemon(true);
-		return t;
-	});
+	private ExecutorService executor;
 
 	private final CopyOnWriteArrayList<MessageHandler> handlers = new CopyOnWriteArrayList<>();
 	private final Map<String, Long> recentMessages = new ConcurrentHashMap<>();
@@ -96,6 +94,11 @@ public class Channel
 			socket.joinGroup(group);
 
 			running.set(true);
+			executor = Executors.newSingleThreadExecutor(r -> {
+				Thread t = new Thread(r, "IPC-Channel-Receiver");
+				t.setDaemon(true);
+				return t;
+			});
 			executor.submit(this::receiveLoop);
 		}
 		catch (Exception e)
@@ -164,10 +167,10 @@ public class Channel
 
 			byte[] data = serialize(message);
 			DatagramPacket packet = new DatagramPacket(data, data.length, group, port);
-			socket.send(packet);
 
 			// Track our own message to avoid duplicate processing
 			recentMessages.put(message.getMessageId(), System.currentTimeMillis());
+			socket.send(packet);
 		}
 		catch (Exception ex)
 		{
@@ -192,22 +195,6 @@ public class Channel
 	public void removeHandler(MessageHandler handler)
 	{
 		handlers.remove(handler);
-	}
-
-	/**
-	 * Get this client's unique ID.
-	 */
-	public String getClientId()
-	{
-		return clientId;
-	}
-
-	/**
-	 * Get this client's display name.
-	 */
-	public String getClientName()
-	{
-		return clientName;
 	}
 
 	/**

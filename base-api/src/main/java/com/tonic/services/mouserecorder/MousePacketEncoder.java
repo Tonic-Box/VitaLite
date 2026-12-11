@@ -13,13 +13,14 @@ import java.util.List;
 public class MousePacketEncoder
 {
     private static final int MAX_PACKET_SIZE = 246;
+    private static final int MAX_SAMPLE_SIZE = 6;
 
     // Persistent last encoded position (matches client's field498/field360)
     // Used to detect duplicates across flush cycles
     private static int persistentLastX = -1;
     private static int persistentLastY = -1;
     private static long persistentLastTime = -1;
-    private static int mousePacket = 19;
+    private static int mousePacket = -1;
 
     /**
      * Encodes a mouse movement sequence into packet format.
@@ -45,7 +46,7 @@ public class MousePacketEncoder
                 return null;
             }
         }
-        PacketBuffer buffer = new PacketBuffer(mousePacket, 3 + MAX_PACKET_SIZE);
+        PacketBuffer buffer = new PacketBuffer(mousePacket, 3 + MAX_PACKET_SIZE + MAX_SAMPLE_SIZE);
 
         EncodedMousePacket.CompressionStats stats = new EncodedMousePacket.CompressionStats();
 

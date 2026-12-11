@@ -23,7 +23,13 @@ public class ThreadPool
     public static <T> T submit(Supplier<T> supplier)
     {
         CompletableFuture<T> future = new CompletableFuture<>();
-        Runnable runnable = () -> future.complete(supplier.get());
+        Runnable runnable = () -> {
+            try {
+                future.complete(supplier.get());
+            } catch (Throwable t) {
+                future.completeExceptionally(t);
+            }
+        };
         submit(runnable);
         return future.join();
     }

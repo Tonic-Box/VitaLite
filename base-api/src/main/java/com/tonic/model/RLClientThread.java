@@ -1,11 +1,7 @@
 package com.tonic.model;
 
 import com.tonic.util.ReflectBuilder;
-import com.tonic.util.ReflectUtil;
-
-import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 
 public class RLClientThread {
     private final Class<?> main;
@@ -42,9 +38,13 @@ public class RLClientThread {
         {
             clientThread.getClass().getMethod(method, Runnable.class).invoke(clientThread, runnable);
         }
-        catch (Exception e)
+        catch (InvocationTargetException e)
         {
             System.out.println("Failed to " + method + " runnable on ClientThread: " + e.getMessage());
+        }
+        catch (ReflectiveOperationException e)
+        {
+            throw new IllegalStateException("Failed to " + method + " runnable on ClientThread", e);
         }
     }
 

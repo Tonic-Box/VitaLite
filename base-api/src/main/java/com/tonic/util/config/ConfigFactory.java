@@ -3,8 +3,11 @@ package com.tonic.util.config;
 import com.tonic.services.ConfigManager;
 
 import java.lang.reflect.Proxy;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ConfigFactory {
+    private static final Map<Class<?>, Object> CONFIGS = new ConcurrentHashMap<>();
 
     /**
      * Create a proxy-based config instance
@@ -18,6 +21,10 @@ public class ConfigFactory {
             throw new IllegalArgumentException("Interface must extend VitaConfig: " + configInterface.getName());
         }
 
+        return (T) CONFIGS.computeIfAbsent(configInterface, ConfigFactory::proxy);
+    }
+
+    private static Object proxy(Class<?> configInterface) {
         String configFileName = configInterface.getSimpleName();
         ConfigGroup group = configInterface.getAnnotation(ConfigGroup.class);
         if(group != null)
@@ -28,7 +35,7 @@ public class ConfigFactory {
         ConfigManager configManager = new ConfigManager(configFileName);
         ConfigProxyHandler handler = new ConfigProxyHandler(configManager);
 
-        return (T) Proxy.newProxyInstance(
+        return Proxy.newProxyInstance(
                 configInterface.getClassLoader(),
                 new Class<?>[] { configInterface },
                 handler

@@ -383,7 +383,7 @@ public class ClickManager
     private static Point getRandomPointInShape(Shape shape) {
         Rectangle bounds = shape.getBounds();
 
-        while (true) {
+        for (int attempt = 0; attempt < 100; attempt++) {
             int x = (int) (Math.random() * bounds.width) + bounds.x;
             int y = (int) (Math.random() * bounds.height) + bounds.y;
 
@@ -391,6 +391,7 @@ public class ClickManager
                 return new Point(x, y);
             }
         }
+        return new Point((int) bounds.getCenterX(), (int) bounds.getCenterY());
     }
 
     private static void defaultStaticClickPacket(ClickType packetInteractionType, TClient client, int x, int y) {
