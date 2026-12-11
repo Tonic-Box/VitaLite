@@ -8,7 +8,7 @@ plugins {
     id("maven-publish")
 }
 
-val vitaVersion by extra("01")
+val vitaVersion by extra("1")
 val runeliteVersion by extra("1.13.10")
 
 group = "com.tonic"
