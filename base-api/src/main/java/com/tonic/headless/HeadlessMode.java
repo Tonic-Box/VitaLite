@@ -12,7 +12,7 @@ public class HeadlessMode {
     private static final Object clientUI;
     private static final JPanel clientPanel;
     private static final JFrame frame;
-    private static final JTabbedPane sidebar;
+    private static final Object sidebarProvider;
     private static RestoreSize clientPanelSize;
     private static RestoreSize wrapperPaneSize;
     @Getter
@@ -39,9 +39,27 @@ public class HeadlessMode {
                 .field("frame")
                 .get();
 
-        sidebar = ReflectBuilder.of(clientUI)
+        sidebarProvider = ReflectBuilder.of(clientUI)
                 .field("sidebar")
                 .get();
+    }
+
+    /**
+     * Opens RuneLite's plugin panel when its sidebar is closed or shows no panel, so the window keeps a panel while the game is hidden.
+     */
+    private static void showPluginPanel()
+    {
+        JComponent sidebar = ReflectBuilder.of(sidebarProvider)
+                .method("get", null, null)
+                .get();
+        Object selectedTab = ReflectBuilder.of(sidebar)
+                .field("selectedTab")
+                .get();
+        if (!sidebar.isVisible() || selectedTab == null) {
+            ReflectBuilder.of(sidebar)
+                    .method("togglePluginPanel", null, null)
+                    .get();
+        }
     }
 
     public static void toggleHeadless(boolean headless) {
@@ -58,7 +76,7 @@ public class HeadlessMode {
             return;
         }
 
-        if (clientUI == null || clientPanel == null || frame == null || sidebar == null) {
+        if (clientUI == null || clientPanel == null || frame == null || sidebarProvider == null) {
             return;
         }
 
@@ -95,10 +113,7 @@ public class HeadlessMode {
                     return;
                 }
 
-                if (!sidebar.isVisible() || sidebar.getSelectedIndex() < 0) {
-                    ReflectBuilder.of(clientUI)
-                            .method("togglePluginPanel", null, null);
-                }
+                showPluginPanel();
 
                 if (!wrapperInstalled) {
                     int clientIndex = -1;
@@ -158,10 +173,7 @@ public class HeadlessMode {
             }
 
             clientPanel.setVisible(false);
-            if (!sidebar.isVisible() || sidebar.getSelectedIndex() < 0) {
-                ReflectBuilder.of(clientUI)
-                        .method("togglePluginPanel", null, null);
-            }
+            showPluginPanel();
             if (clientPanelSize == null) {
                 clientPanelSize = new RestoreSize(clientPanel);
             }

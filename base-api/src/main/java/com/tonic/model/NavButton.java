@@ -10,6 +10,7 @@ import java.util.Map;
 public class NavButton
 {
     private final Object navBuilder;
+    private boolean idSet;
 
     public static NavButton builder() {
         try {
@@ -23,6 +24,20 @@ public class NavButton
         navBuilder = ReflectBuilder.ofClass("net.runelite.client.ui.NavigationButton")
                 .staticMethod("builder", null, null)
                 .get();
+    }
+
+    /**
+     * Sets the id RuneLite's sidebar tells tabs apart by and saves their order under. Defaults to the panel's class.
+     * @param id the id
+     * @return this
+     */
+    public NavButton id(String id)
+    {
+        ReflectBuilder.of(navBuilder)
+                .method("id", new Class<?>[]{String.class}, new Object[]{id})
+                .get();
+        idSet = true;
+        return this;
     }
 
     public NavButton tooltip(String tooltip)
@@ -65,6 +80,11 @@ public class NavButton
         return this;
     }
 
+    /**
+     * Sets the panel the tab opens. Every panel sits in the same RuneLite proxy class, so unless an id was set, the tab takes the panel's own class as its id, as RuneLite does for its own panels.
+     * @param panel the panel
+     * @return this
+     */
     public NavButton panel(VPluginPanel panel)
     {
         Object pluginPanel = PluginPanelConverter.toPluginPanel(panel);
@@ -72,6 +92,10 @@ public class NavButton
         ReflectBuilder.of(navBuilder)
                 .method("panel", new Class<?>[]{panelClass}, new Object[]{pluginPanel})
                 .get();
+        if (!idSet && panel != null)
+        {
+            id(panel.getClass().getName());
+        }
         return this;
     }
 

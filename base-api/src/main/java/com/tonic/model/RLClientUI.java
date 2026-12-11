@@ -1,47 +1,61 @@
 package com.tonic.model;
 
-import com.tonic.Static;
-import com.tonic.util.ReflectBuilder;
-import lombok.SneakyThrows;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 
-import javax.swing.*;
-
+/**
+ * Adds and removes RuneLite's sidebar tabs and title bar buttons through its ClientToolbar, which puts each on the Swing thread itself.
+ */
 public class RLClientUI
 {
-    private final Object clientUI;
-    RLClientUI(Class<?> main)
+    private static final String TOOLBAR = "net.runelite.client.ui.ClientToolbar";
+    private static final String NAVIGATION_BUTTON = "net.runelite.client.ui.NavigationButton";
+
+    private final Object toolbar;
+    private final Method addNavigation;
+    private final Method removeNavigation;
+
+    RLClientUI(Class<?> main, Guice injector) throws ClassNotFoundException, NoSuchMethodException
     {
-        this.clientUI = ReflectBuilder
-                .of(main)
-                .staticField("rlInstance")
-                .field("clientUI")
-                .get();
+        ClassLoader loader = main.getClassLoader();
+        Class<?> toolbarClass = loader.loadClass(TOOLBAR);
+        Class<?> buttonClass = loader.loadClass(NAVIGATION_BUTTON);
+        this.toolbar = injector.getInjector().getInstance(toolbarClass);
+        this.addNavigation = toolbarClass.getMethod("addNavigation", buttonClass);
+        this.removeNavigation = toolbarClass.getMethod("removeNavigation", buttonClass);
     }
 
+    /**
+     * Removes a button from the sidebar or the title bar.
+     * @param button the RuneLite NavigationButton
+     */
     public void removeNavigation(final Object button)
     {
-        SwingUtilities.invokeLater(() -> ReflectBuilder
-                .of(clientUI)
-                .method("removeNavigation", new Class<?>[]{getNavButtonClass()}, new Object[]{button})
-                .get()
-        );
+        call(removeNavigation, button);
     }
 
+    /**
+     * Adds a button to the sidebar when it has a panel, or else to the title bar.
+     * @param button the RuneLite NavigationButton
+     */
     public void addNavigation(final Object button)
     {
-        SwingUtilities.invokeLater(() -> ReflectBuilder
-                .of(clientUI)
-                .method("addNavigation", new Class<?>[]{getNavButtonClass()}, new Object[]{button})
-                .get()
-        );
+        call(addNavigation, button);
     }
 
-    @SneakyThrows
-    private Class<?> getNavButtonClass()
+    private void call(Method method, Object button)
     {
-        return Static.getRuneLite()
-                .getRuneLiteMain()
-                .getClassLoader()
-                .loadClass("net.runelite.client.ui.NavigationButton");
+        try
+        {
+            method.invoke(toolbar, button);
+        }
+        catch (IllegalAccessException e)
+        {
+            throw new IllegalStateException(e);
+        }
+        catch (InvocationTargetException e)
+        {
+            throw new IllegalStateException(e.getCause());
+        }
     }
 }

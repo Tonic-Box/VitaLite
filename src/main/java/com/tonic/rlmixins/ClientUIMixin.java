@@ -15,7 +15,7 @@ public class ClientUIMixin {
     private static final String STREAMER_CURSOR = "com/tonic/services/streamer/StreamerCursor";
 
     @Insert(
-            method = "lambda$init$6",
+            method = "lambda$init$4",
             at = @At(value = AtTarget.INVOKE, owner = "net/runelite/client/ui/ClientUI", target = "updateFrameConfig"),
             ordinal = -1
     )

@@ -9,7 +9,7 @@ plugins {
 }
 
 val vitaVersion by extra("0")
-val runeliteVersion by extra("1.13.9")
+val runeliteVersion by extra("1.13.10")
 
 group = "com.tonic"
 version = runeliteVersion + "_" + vitaVersion
@@ -360,7 +360,7 @@ tasks.register<Exec>("publishRelease") {
     val tag = "${runeliteVersion}_${vitaVersion}"
     val title = "${tag}-subrev"
     val body = "# ${tag}\n" +
-            "- Updated to new subrev 1.13.9\n"
+            "- Updated to new subrev 1.13.10\n"
     val zipFile = layout.buildDirectory.file("libs/VitaLite-${project.version}.zip").get().asFile
 
     doFirst {

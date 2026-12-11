@@ -25,7 +25,7 @@ public class RuneLite
         this.pluginManager = new PluginManager(injector);
         this.clientThread = new RLClientThread(runeLiteMain);
         this.eventBus = new RLEventBus(injector);
-        this.clientUI = new RLClientUI(runeLiteMain);
+        this.clientUI = new RLClientUI(runeLiteMain, injector);
         this.USER_AGENT = (String) ReflectUtil.getStaticField(runeLiteMain, "USER_AGENT");
     }
 }

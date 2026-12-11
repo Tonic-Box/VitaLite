@@ -1,6 +1,5 @@
 package com.tonic.services.streamer;
 
-import com.google.common.collect.Iterables;
 import com.tonic.services.profiler.frames.FrameProfiler;
 import net.runelite.client.ui.ClientUI;
 import net.runelite.client.ui.ColorScheme;
@@ -14,20 +13,15 @@ import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
-import javax.swing.JTabbedPane;
-import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
-import javax.swing.plaf.TabbedPaneUI;
-import javax.swing.plaf.basic.BasicTabbedPaneUI;
-import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
+import java.awt.Insets;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
@@ -36,46 +30,28 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * The mirror's sidebar and title bar buttons: a hidden copy of RuneLite's tab strip holding only stock tabs, with the real selected panel painted into it, or the Configuration panel while the real one is not stock, and look-alike title bar buttons for the stock ones. Icons and selection follow RuneLite's own, and hover follows the mirrored pointer, since the mirror's tabs and buttons sit in different places than VitaLite's.
+ * The mirror's sidebar and title bar buttons: RuneLite's own tab strip painted with only its stock tabs, which streamer mode keeps first so they stand where the real ones do, the real open panel, or the Configuration panel while the open one is not stock, and look-alike buttons for the stock title bar buttons. Selection and hover follow RuneLite's own, since the pointer falls on the same places in both.
  */
 final class MirrorSidebar
 {
-    private static final String SIDEBAR_STYLE = "tabInsets: 2,5,2,5; variableSize: true; deselectable: true; tabHeight: 26";
     private static final int BUTTON_SIZE = 23;
     private static final int PAINT = FrameProfiler.timer("mirror.edtSidebar");
 
-    private static Method rolloverSetter;
-
-    private final JTabbedPane realSidebar;
-    private final ClientUI clientUI;
-    private final Object toolbarPanel;
-    private final JTabbedPane sidebar = new JTabbedPane(SwingConstants.RIGHT);
+    private final RealSidebar realSidebar;
+    private final boolean buttonsInTitleBar;
     private final JPanel toolbar = new JPanel();
     private final Map<NavigationButton, AbstractButton> realButtons = new IdentityHashMap<>();
     private final List<JButton> copies = new ArrayList<>();
-    private List<NavigationButton> tabs = List.of();
     private List<NavigationButton> buttons = List.of();
     private BufferedImage image;
     private BufferedImage spare;
 
     MirrorSidebar(ClientUI clientUI, boolean buttonsInTitleBar)
     {
-        realSidebar = SidebarOrder.sidebar(clientUI);
-        this.clientUI = clientUI;
-        toolbarPanel = SidebarOrder.toolbar(clientUI);
-
-        sidebar.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-        sidebar.setOpaque(true);
-        sidebar.putClientProperty("FlatLaf.style", SIDEBAR_STYLE);
+        realSidebar = RealSidebar.of(clientUI);
+        this.buttonsInTitleBar = buttonsInTitleBar;
         toolbar.setBackground(ColorScheme.DARKER_GRAY_COLOR);
         toolbar.setLayout(buttonsInTitleBar ? new DynamicGridLayout(1, 0, 4, 0) : new DynamicGridLayout(0, 1, 0, 4));
-        if (!buttonsInTitleBar)
-        {
-            JPanel wrap = new JPanel(new BorderLayout());
-            wrap.setBackground(ColorScheme.DARKER_GRAY_COLOR);
-            wrap.add(toolbar, BorderLayout.SOUTH);
-            sidebar.putClientProperty("JTabbedPane.trailingComponent", wrap);
-        }
     }
 
     /**
@@ -99,11 +75,11 @@ final class MirrorSidebar
      */
     Rectangle bounds()
     {
-        return realSidebar.getBounds();
+        return realSidebar.component().getBounds();
     }
 
     /**
-     * Brings the title bar buttons and tabs up to date with RuneLite's and paints the sidebar, highlighting whatever lies under the mirrored pointer. Called on the event dispatch thread.
+     * Brings the title bar buttons up to date with RuneLite's and paints the sidebar, highlighting whatever lies under the mirrored pointer. Called on the event dispatch thread.
      *
      * @param contentPointer the pointer in RuneLite's content, which the mirror lays out the same way, or null when it is not over it
      * @param titlePointer the pointer where it falls on the mirror's title bar, in the title space's coordinates, or null when it is not over RuneLite's title bar
@@ -113,19 +89,19 @@ final class MirrorSidebar
     boolean update(Point contentPointer, Point titlePointer, Component titleSpace)
     {
         updateToolbar(titlePointer, titleSpace);
-        if (!realSidebar.isVisible() || realSidebar.getWidth() <= 0 || realSidebar.getHeight() <= 0)
+        JComponent sidebar = realSidebar.component();
+        if (!sidebar.isVisible() || sidebar.getWidth() <= 0 || sidebar.getHeight() <= 0)
         {
             boolean shown = image != null;
             image = null;
             return shown;
         }
-        updateTabs();
         return paint(contentPointer);
     }
 
     private void updateToolbar(Point titlePointer, Component titleSpace)
     {
-        TreeMap<NavigationButton, Component> real = SidebarOrder.buttons(toolbarPanel);
+        TreeMap<NavigationButton, Component> real = SidebarOrder.buttons(realSidebar.toolbar());
         List<NavigationButton> stock = new ArrayList<>();
         realButtons.clear();
         for (Map.Entry<NavigationButton, Component> entry : real.entrySet())
@@ -171,31 +147,10 @@ final class MirrorSidebar
             {
                 copy.setIcon(icon);
             }
-            copy.getModel().setRollover(titlePointer != null && copy.isShowing() && copy.contains(SwingUtilities.convertPoint(titleSpace, titlePointer, copy)));
-        }
-    }
-
-    private void updateTabs()
-    {
-        List<NavigationButton> stock = new ArrayList<>();
-        for (NavigationButton tab : SidebarOrder.tabs(clientUI))
-        {
-            if (StockContent.isStock(tab))
+            if (buttonsInTitleBar)
             {
-                stock.add(tab);
+                copy.getModel().setRollover(titlePointer != null && copy.isShowing() && copy.contains(SwingUtilities.convertPoint(titleSpace, titlePointer, copy)));
             }
-        }
-        if (stock.equals(tabs))
-        {
-            return;
-        }
-        tabs = stock;
-        sidebar.removeAll();
-        for (NavigationButton tab : stock)
-        {
-            JPanel placeholder = new JPanel();
-            placeholder.setOpaque(false);
-            sidebar.addTab(null, realSidebar.getIconAt(realIndex(tab)), placeholder, tab.getTooltip());
         }
     }
 
@@ -214,30 +169,31 @@ final class MirrorSidebar
 
     private boolean paintSidebar(Point contentPointer)
     {
-        NavigationButton shown = shownTab();
-        int index = shown == null ? -1 : tabs.indexOf(shown);
-        if (sidebar.getSelectedIndex() != index)
-        {
-            sidebar.setSelectedIndex(index);
-        }
-        Rectangle bounds = realSidebar.getBounds();
-        sidebar.setBounds(0, 0, bounds.width, bounds.height);
-        MirrorPrint.layOut(sidebar);
-        int hovered = contentPointer != null && bounds.contains(contentPointer) ? sidebar.getUI().tabForCoordinate(sidebar, contentPointer.x - bounds.x, contentPointer.y - bounds.y) : -1;
-        setRollover(sidebar.getUI(), hovered);
-
+        JComponent sidebar = realSidebar.component();
+        Rectangle bounds = sidebar.getBounds();
         if (spare == null || spare.getWidth() != bounds.width || spare.getHeight() != bounds.height)
         {
             spare = new BufferedImage(bounds.width, bounds.height, BufferedImage.TYPE_INT_RGB);
         }
+        Point sidebarPointer = contentPointer == null ? null : new Point(contentPointer.x - bounds.x, contentPointer.y - bounds.y);
+        NavigationButton shown = shownTab();
         Graphics2D g = new MirrorPrintGraphics(spare.createGraphics());
         try
         {
-            MirrorPrint.printAll(sidebar, g);
-            if (index >= 0)
+            MirrorPrint.run(() ->
             {
-                Rectangle area = sidebar.getComponentAt(index).getBounds();
-                Point panelPointer = contentPointer == null ? null : new Point(contentPointer.x - bounds.x - area.x, contentPointer.y - bounds.y - area.y);
+                g.setColor(sidebar.getBackground());
+                g.fillRect(0, 0, bounds.width, bounds.height);
+            });
+            paintStrip(g, shown);
+            if (!buttonsInTitleBar)
+            {
+                paintToolbar(g, sidebarPointer);
+            }
+            if (shown != null)
+            {
+                Rectangle area = panelArea(sidebar, realSidebar.strip().getBounds());
+                Point panelPointer = sidebarPointer == null ? null : new Point(sidebarPointer.x - area.x, sidebarPointer.y - area.y);
                 paintPanel(g, shown.getPanel(), area, panelPointer);
             }
         }
@@ -256,6 +212,71 @@ final class MirrorSidebar
         return true;
     }
 
+    private void paintStrip(Graphics2D g, NavigationButton shown)
+    {
+        JComponent strip = realSidebar.strip();
+        JComponent overflowActive = realSidebar.overflowActive();
+        Rectangle stripBounds = strip.getBounds();
+        Rectangle activeBounds = SwingUtilities.convertRectangle(overflowActive.getParent(), overflowActive.getBounds(), realSidebar.component());
+        Runnable restore = realSidebar.showOnly(StockContent::isStock, shown);
+        try
+        {
+            Graphics2D stripGraphics = (Graphics2D) g.create(stripBounds.x, stripBounds.y, stripBounds.width, stripBounds.height);
+            Graphics2D activeGraphics = (Graphics2D) g.create(activeBounds.x, activeBounds.y, activeBounds.width, activeBounds.height);
+            try
+            {
+                MirrorPrint.run(() -> realSidebar.paintStrip(stripGraphics));
+                MirrorPrint.printAll(overflowActive, activeGraphics);
+            }
+            finally
+            {
+                stripGraphics.dispose();
+                activeGraphics.dispose();
+            }
+        }
+        finally
+        {
+            restore.run();
+        }
+    }
+
+    private void paintToolbar(Graphics2D g, Point sidebarPointer)
+    {
+        JComponent real = realSidebar.toolbar();
+        if (!real.isShowing() || copies.isEmpty())
+        {
+            return;
+        }
+        Rectangle realBounds = SwingUtilities.convertRectangle(real.getParent(), real.getBounds(), realSidebar.component());
+        Dimension size = toolbar.getPreferredSize();
+        Rectangle placed = new Rectangle(realBounds.x, realBounds.y + realBounds.height - size.height, realBounds.width, size.height);
+        toolbar.setBounds(placed);
+        MirrorPrint.layOut(toolbar);
+        for (JButton copy : copies)
+        {
+            Rectangle copyBounds = copy.getBounds();
+            copyBounds.translate(placed.x, placed.y);
+            copy.getModel().setRollover(sidebarPointer != null && copyBounds.contains(sidebarPointer));
+        }
+        Graphics2D toolbarGraphics = (Graphics2D) g.create(placed.x, placed.y, placed.width, placed.height);
+        try
+        {
+            MirrorPrint.printAll(toolbar, toolbarGraphics);
+        }
+        finally
+        {
+            toolbarGraphics.dispose();
+        }
+    }
+
+    private static Rectangle panelArea(JComponent sidebar, Rectangle strip)
+    {
+        Insets insets = sidebar.getInsets();
+        int width = sidebar.getWidth() - insets.left - insets.right - strip.width;
+        int x = strip.x <= insets.left ? strip.x + strip.width : insets.left;
+        return new Rectangle(x, insets.top, Math.max(0, width), sidebar.getHeight() - insets.top - insets.bottom);
+    }
+
     private static int[] pixels(BufferedImage image)
     {
         return ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
@@ -263,7 +284,7 @@ final class MirrorSidebar
 
     private NavigationButton shownTab()
     {
-        NavigationButton real = realTab(realSidebar.getSelectedIndex());
+        NavigationButton real = realSidebar.selected();
         if (real == null)
         {
             return null;
@@ -272,24 +293,14 @@ final class MirrorSidebar
         {
             return real;
         }
-        for (NavigationButton tab : tabs)
+        for (NavigationButton tab : realSidebar.tabs())
         {
-            if (tab.getPanel() != null && MirrorConfiguration.isConfiguration(tab.getPanel()))
+            if (StockContent.isStock(tab) && tab.getPanel() != null && MirrorConfiguration.isConfiguration(tab.getPanel()))
             {
                 return tab;
             }
         }
         return null;
-    }
-
-    private NavigationButton realTab(int index)
-    {
-        return index < 0 ? null : Iterables.get(SidebarOrder.tabs(clientUI), index, null);
-    }
-
-    private int realIndex(NavigationButton button)
-    {
-        return Iterables.indexOf(SidebarOrder.tabs(clientUI), tab -> tab == button);
     }
 
     private void paintPanel(Graphics2D g, PluginPanel panel, Rectangle area, Point pointer)
@@ -326,23 +337,5 @@ final class MirrorSidebar
     {
         AbstractButton original = realButtons.get(button);
         return original != null ? original.getIcon() : BlockedPlugins.standInIcon(button);
-    }
-
-    private static void setRollover(TabbedPaneUI ui, int index)
-    {
-        try
-        {
-            if (rolloverSetter == null)
-            {
-                rolloverSetter = Members.method(BasicTabbedPaneUI.class, "setRolloverTab", int.class);
-            }
-            if (ui instanceof BasicTabbedPaneUI)
-            {
-                rolloverSetter.invoke(ui, index);
-            }
-        }
-        catch (ReflectiveOperationException ignored)
-        {
-        }
     }
 }
