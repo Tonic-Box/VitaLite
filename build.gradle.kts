@@ -360,7 +360,8 @@ tasks.register<Exec>("publishRelease") {
     val tag = "${runeliteVersion}_${vitaVersion}"
     val title = "${tag}-subrev"
     val body = "# ${tag}\n" +
-            "- Updated to new subrev 1.13.10\n"
+            "- Updated to new subrev 1.13.10\n" +
+            "- Break handler: click Play only after its own logins; fix logout delay, logout limit and world pick\n"
     val zipFile = layout.buildDirectory.file("libs/VitaLite-${project.version}.zip").get().asFile
 
     doFirst {

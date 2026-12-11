@@ -16,7 +16,6 @@ import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
-import net.runelite.api.events.WidgetLoaded;
 import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.gameval.VarClientID;
 import net.runelite.api.widgets.Widget;
@@ -93,7 +92,7 @@ public class BreakHandlerPlugin extends Plugin
     private BreakAccount account;
     private boolean relogging;
     private String lastLoginMessage;
-    private boolean clickPlay = false;
+    private boolean clickPlay;
 
     @Override
     protected void startUp()
@@ -166,18 +165,7 @@ public class BreakHandlerPlugin extends Plugin
             logout();
         }
 
-        if (!clickPlay)
-        {
-            return;
-        }
-
-        if (!breakHandler.hasRegisteredSessions())
-        {
-            clickPlay = false;
-            return;
-        }
-
-        if (WidgetAPI.isVisible(InterfaceID.WelcomeScreen.PLAY))
+        if (clickPlay && WidgetAPI.isVisible(InterfaceID.WelcomeScreen.PLAY))
         {
             WidgetAPI.interact(1, InterfaceID.WelcomeScreen.PLAY, -1, -1);
             clickPlay = false;
@@ -193,24 +181,20 @@ public class BreakHandlerPlugin extends Plugin
         {
             loginAttempts = 0;
             targetWorld = -1;
+            clickPlay = relogging;
             relogging = false;
             lastLoginMessage = null;
+        }
+
+        if (gameState == GameState.LOGIN_SCREEN)
+        {
+            clickPlay = false;
         }
 
         if (gameState == GameState.LOGIN_SCREEN && state == State.LOGOUT)
         {
             logoutAttempts = 0;
             state = State.IDLE;
-        }
-    }
-
-    @Subscribe
-    public void onWidgetLoaded(WidgetLoaded event)
-    {
-        if (event.getGroupId() == InterfaceID.WELCOME_SCREEN
-                && breakHandler.hasRegisteredSessions())
-        {
-            clickPlay = true;
         }
     }
 
@@ -224,8 +208,9 @@ public class BreakHandlerPlugin extends Plugin
 
         if (logoutAttempts > LOGOUT_ATTEMPT_LIMIT)
         {
-            breakHandler.log("[%s] Exceeded max attempts trying to logout, " +
-                            "cancelling breaks this session.", "Break Handler");
+            cancel("logout did not succeed in " + LOGOUT_ATTEMPT_LIMIT + " attempts");
+            state = State.IDLE;
+            logoutAttempts = 0;
             return;
         }
 
@@ -239,7 +224,7 @@ public class BreakHandlerPlugin extends Plugin
         {
             WidgetAPI.interact(1, InterfaceID.Logout.LOGOUT, -1, -1);
             logoutAttempts++;
-            loginAttemptDelay = LOGOUT_ATTEMPT_DELAY;
+            logoutAttemptDelay = LOGOUT_ATTEMPT_DELAY;
             breakHandler.log("[%s] Logout attempted, attempt %d", "Break Handler", logoutAttempts);
             return;
         }
@@ -248,7 +233,7 @@ public class BreakHandlerPlugin extends Plugin
         {
             WidgetAPI.interact(1, InterfaceID.Worldswitcher.LOGOUT, -1, -1);
             logoutAttempts++;
-            loginAttemptDelay = LOGOUT_ATTEMPT_DELAY;
+            logoutAttemptDelay = LOGOUT_ATTEMPT_DELAY;
             breakHandler.log("[%s] Logout attempted, attempt %d", "Break Handler", logoutAttempts);
         }
     }
@@ -478,7 +463,13 @@ public class BreakHandlerPlugin extends Plugin
         // uncomment to use grid master worlds
         worlds.removeIf(w -> w.getActivity().toLowerCase().contains("grid master"));
 
-        int index = ThreadLocalRandom.current().nextInt(0, worlds.size() - 1);
+        if (worlds.isEmpty())
+        {
+            cancel("no world matches the world hop settings");
+            return;
+        }
+
+        int index = ThreadLocalRandom.current().nextInt(worlds.size());
         World target = worlds.get(index);
         targetWorld = target.getId();
         breakHandler.log("[%s] Setting target world to %d", "Break Handler", targetWorld);
