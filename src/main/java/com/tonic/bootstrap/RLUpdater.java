@@ -7,9 +7,6 @@ import com.tonic.bootstrap.beans.Bootstrap;
 import com.tonic.bootstrap.beans.Platform;
 import com.tonic.util.HashUtil;
 import com.tonic.util.LauncherVersionUtil;
-import com.tonic.vitalite.Main;
-
-import javax.swing.*;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -21,9 +18,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -33,6 +33,8 @@ public class RLUpdater
 {
     private static Map<String, String> properties;
     private static HttpClient httpClient;
+    private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(15);
+    private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
 
     public static void main(String[] args) throws Exception
     {
@@ -46,22 +48,19 @@ public class RLUpdater
 
         httpClient = HttpClient.newBuilder()
                 .followRedirects(HttpClient.Redirect.ALWAYS)
+                .connectTimeout(CONNECT_TIMEOUT)
                 .build();
 
-        HttpRequest bootstrapReq = HttpRequest.newBuilder()
-                .uri(URI.create("https://static.runelite.net/bootstrap.json"))
-                .header("User-Agent", "RuneLite/" + properties.get("runelite.launcher.version"))
-                .GET()
-                .build();
-
-        HttpResponse<String> bootstrapRes = httpClient.send(bootstrapReq,
-                HttpResponse.BodyHandlers.ofString());
-
-        if (bootstrapRes.statusCode() != 200) {
-            throw new IOException("Failed to fetch bootstrap JSON (status=" + bootstrapRes.statusCode() + ")");
+        Bootstrap bootstrap;
+        try {
+            bootstrap = fetchBootstrap();
+        } catch (IOException e) {
+            if (!hasJars()) {
+                throw e;
+            }
+            System.err.println("Warning: Could not check RuneLite for updates (" + e + "). Starting with the files already downloaded.");
+            return;
         }
-
-        Bootstrap bootstrap = new Gson().fromJson(bootstrapRes.body(), Bootstrap.class);
 
         if (!Files.exists(REPOSITORY_DIR)) {
             Files.createDirectories(REPOSITORY_DIR);
@@ -77,8 +76,8 @@ public class RLUpdater
                 continue;
             }
             Artifact wanted = new Artifact();
-            wanted.setName(art.getName().replace(version, target));
-            wanted.setPath(art.getPath().replace(version, target));
+            wanted.setName(retarget(art.getName(), version, target));
+            wanted.setPath(retarget(art.getPath(), version, target));
             wanted.setHash(wanted.getName().equals(art.getName()) ? art.getHash() : null);
             expected.put(wanted.getName(), wanted);
         }
@@ -123,6 +122,41 @@ public class RLUpdater
         System.out.println(updated ? "Repository updated to RuneLite " + target + "!" : "Repository is up to date!");
     }
 
+    private static Bootstrap fetchBootstrap() throws IOException, InterruptedException
+    {
+        HttpRequest bootstrapReq = HttpRequest.newBuilder()
+                .uri(URI.create("https://static.runelite.net/bootstrap.json"))
+                .header("User-Agent", "RuneLite/" + properties.get("runelite.launcher.version"))
+                .timeout(REQUEST_TIMEOUT)
+                .GET()
+                .build();
+
+        HttpResponse<String> bootstrapRes = httpClient.send(bootstrapReq,
+                HttpResponse.BodyHandlers.ofString());
+
+        if (bootstrapRes.statusCode() != 200) {
+            throw new IOException("Failed to fetch bootstrap JSON (status=" + bootstrapRes.statusCode() + ")");
+        }
+
+        return new Gson().fromJson(bootstrapRes.body(), Bootstrap.class);
+    }
+
+    private static boolean hasJars() throws IOException
+    {
+        if (!Files.isDirectory(REPOSITORY_DIR)) {
+            return false;
+        }
+        try (Stream<Path> listing = Files.list(REPOSITORY_DIR))
+        {
+            return listing.anyMatch(file -> file.getFileName().toString().endsWith(".jar"));
+        }
+    }
+
+    private static String retarget(String text, String version, String target)
+    {
+        return text.replaceAll("(?<=[-/])" + Pattern.quote(version) + "(?=[-./])", Matcher.quoteReplacement(target));
+    }
+
     private static void delete(Path file) throws IOException
     {
         try
@@ -142,6 +176,7 @@ public class RLUpdater
         HttpRequest req = HttpRequest.newBuilder()
                 .uri(URI.create(url))
                 .header("User-Agent", "RuneLite/" + properties.get("runelite.launcher.version"))
+                .timeout(REQUEST_TIMEOUT)
                 .GET()
                 .build();
 

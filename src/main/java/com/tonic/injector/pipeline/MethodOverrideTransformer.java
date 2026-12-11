@@ -8,6 +8,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.LabelNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.TryCatchBlockNode;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -45,6 +46,10 @@ public class MethodOverrideTransformer {
             } else {
                 InjectionFailures.record("@MethodOverride " + mixin.name + "." + method.name + ": could not clone " + insn);
             }
+        }
+
+        for (TryCatchBlockNode block : method.tryCatchBlocks) {
+            toReplace.tryCatchBlocks.add(new TryCatchBlockNode(labelMap.get(block.start), labelMap.get(block.end), labelMap.get(block.handler), block.type));
         }
 
         toReplace.maxStack  = method.maxStack;

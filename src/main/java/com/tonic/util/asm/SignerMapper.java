@@ -1,6 +1,7 @@
 package com.tonic.util.asm;
 
 import com.tonic.vitalite.Main;
+import org.objectweb.asm.Type;
 import org.objectweb.asm.tree.*;
 
 import java.util.HashSet;
@@ -66,7 +67,7 @@ public class SignerMapper
                 if(target instanceof FieldInsnNode)
                 {
                     FieldInsnNode fin = (FieldInsnNode) target;
-                    String clazz = fin.desc.replace("L", "").replace(";", "").replace("/", ".");
+                    String clazz = Type.getType(fin.desc).getClassName();
                     blacklist.add(clazz);
                 }
             }

@@ -82,49 +82,51 @@ public class RLClassLoader extends URLClassLoader {
 
     @Override
     public Class<?> loadClass(String name) throws ClassNotFoundException {
-        try {
-            Class<?> loadedClass = this.findLoadedClass(name);
-            if (loadedClass != null) {
-                return loadedClass;
-            }
-
-            if (SignerMapper.shouldIgnore(name)) {
-                Class<?> clazz = loadClassFromSignedJar(name);
-                Object[] signers = clazz.getSigners();
-                if(signers == null || signers.length == 0)
-                {
-                    throw new Exception("Signers couldnt be loaded for class '" + name + "'");
-                }
-                System.out.println("Loaded signed class: " + name + " with " + clazz.getSigners().length + " signers.");
-                return clazz;
-            }
-
-            byte[] bytes;
-            if (ProxyClassProvider.PROXY_CLASSES.containsKey(name)) {
-                bytes = ProxyClassProvider.PROXY_CLASSES.get(name);
-                loadedClass = loadArtifactClass(name, bytes);
-                if (loadedClass != null)
+        synchronized (getClassLoadingLock(name)) {
+            try {
+                Class<?> loadedClass = this.findLoadedClass(name);
+                if (loadedClass != null) {
                     return loadedClass;
-            }
-
-            bytes = Main.LIBS.gamepackByName(name);
-            if (!name.startsWith("net.runelite.") && bytes == null) {
-                return super.loadClass(name);
-            }
-
-            if (bytes == null)
-                bytes = Main.LIBS.classByName(name);
-
-            loadedClass = loadArtifactClass(name, bytes);
-            if (loadedClass != null) {
-                if (this == Main.CLASSLOADER) {
-                    Main.LIBS.release(name);
                 }
-                return loadedClass;
+
+                if (SignerMapper.shouldIgnore(name)) {
+                    Class<?> clazz = loadClassFromSignedJar(name);
+                    Object[] signers = clazz.getSigners();
+                    if(signers == null || signers.length == 0)
+                    {
+                        throw new Exception("Signers couldnt be loaded for class '" + name + "'");
+                    }
+                    System.out.println("Loaded signed class: " + name + " with " + clazz.getSigners().length + " signers.");
+                    return clazz;
+                }
+
+                byte[] bytes;
+                if (ProxyClassProvider.PROXY_CLASSES.containsKey(name)) {
+                    bytes = ProxyClassProvider.PROXY_CLASSES.get(name);
+                    loadedClass = loadArtifactClass(name, bytes);
+                    if (loadedClass != null)
+                        return loadedClass;
+                }
+
+                bytes = Main.LIBS.gamepackByName(name);
+                if (!name.startsWith("net.runelite.") && bytes == null) {
+                    return super.loadClass(name);
+                }
+
+                if (bytes == null)
+                    bytes = Main.LIBS.classByName(name);
+
+                loadedClass = loadArtifactClass(name, bytes);
+                if (loadedClass != null) {
+                    if (this == Main.CLASSLOADER) {
+                        Main.LIBS.release(name);
+                    }
+                    return loadedClass;
+                }
+            } catch (Exception ignored) {
             }
-        } catch (Exception ignored) {
+            return super.loadClass(name);
         }
-        return super.loadClass(name);
     }
 
     private Class<?> loadClassFromSignedJar(String className) throws ClassNotFoundException {
