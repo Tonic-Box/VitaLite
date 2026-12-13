@@ -7,7 +7,7 @@ import com.tonic.services.GameManager;
 import com.tonic.util.StackTraceUtil;
 import com.tonic.util.TaskCancelledException;
 import net.runelite.api.Client;
-import net.runelite.api.Player;
+import net.runelite.api.coords.WorldPoint;
 
 import java.util.function.Supplier;
 
@@ -170,9 +170,11 @@ public class Delays
 
     public static void waitUntilOnTile(int worldX, int worldY)
     {
-        Client client = Static.getClient();
-        Player player = client.getLocalPlayer();
-        while((player.getWorldLocation().getX() != worldX || player.getWorldLocation().getY() != worldY))
+        while(!Static.invoke(() ->
+        {
+            WorldPoint location = PlayerEx.getLocal().getWorldPoint();
+            return location.getX() == worldX && location.getY() == worldY;
+        }))
         {
             tick(1);
         }
