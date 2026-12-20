@@ -10,12 +10,6 @@ import lombok.Getter;
 public class VitaLiteOptions extends OptionsParser
 {
     @CLIArgument(
-            name = "rsdump",
-            description = "[Optional] Path to dump the gamepack to"
-    )
-    private String rsdump = null;
-
-    @CLIArgument(
             name = "noPlugins",
             description = "[Optional] Disables loading of core plugins"
     )
@@ -78,12 +72,6 @@ public class VitaLiteOptions extends OptionsParser
             description = "details for logging int (sessionID:characterID:displayName) or path to runelite credentials file"
     )
     private String jagexLogin = null;
-
-    @CLIArgument(
-            name = "runInjector",
-            description = "For use with developing mixins to runt he injector on launch"
-    )
-    private boolean runInjector = false;
 
     @CLIArgument(
             name = "targetBootstrap",

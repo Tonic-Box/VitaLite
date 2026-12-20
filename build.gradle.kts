@@ -29,6 +29,7 @@ if (JavaVersion.current() != JavaVersion.VERSION_11) {
 }
 
 repositories {
+    mavenLocal()
     mavenCentral()
     maven {
         url = URI("https://repo.runelite.net")
@@ -36,6 +37,17 @@ repositories {
     maven {
         url = uri("https://maven.google.com")
     }
+    maven {
+        url = uri("https://jitpack.io")
+        content {
+            includeGroupByRegex("com\\.github\\.Tonic-Box.*")
+        }
+    }
+}
+
+val injector: SourceSet by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().output + sourceSets.main.get().compileClasspath
+    runtimeClasspath += sourceSets.main.get().output + sourceSets.main.get().runtimeClasspath
 }
 
 publishing {
@@ -101,6 +113,16 @@ tasks.register<Copy>("copySubmoduleJar2") {
 tasks.processResources {
     dependsOn("copySubmoduleJar")
     dependsOn("copySubmoduleJar2")
+}
+
+tasks.register<JavaExec>("generatePatches") {
+    group = "build"
+    description = "Runs the injector and writes com/tonic/patches.zip into the main resources; -Prsdump=<jar> also dumps the patched gamepack"
+    classpath = injector.runtimeClasspath + files(project(":api").tasks.named<Jar>("jar"))
+    mainClass.set("com.tonic.injector.PatchBuild")
+    workingDir = projectDir
+    args("src/main/resources")
+    (findProperty("rsdump") as String?)?.let { args(it) }
 }
 
 tasks {
@@ -217,9 +239,9 @@ dependencies {
     implementation("org.slf4j:slf4j-api:2.0.13")
     runtimeOnly("org.slf4j:slf4j-simple:2.0.13")
 
-    implementation("org.ow2.asm:asm:9.2")
-    implementation("org.ow2.asm:asm-util:9.2")
-    implementation("org.ow2.asm:asm-commons:9.2")
+    "injectorImplementation"("com.github.Tonic-Box:YABR:main-SNAPSHOT")
+    "injectorCompileOnly"("org.projectlombok:lombok:1.18.24")
+    "injectorAnnotationProcessor"("org.projectlombok:lombok:1.18.24")
 
     implementation("com.google.code.gson:gson:2.8.9")
 
@@ -295,9 +317,6 @@ tasks.register<com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar>("shad
 
     //exclude("com/tonic/services/profiler/**")
     exclude("com/tonic/services/pathfinder/ui/**")
-    exclude("com/tonic/injector/**")
-    exclude("com/tonic/mixin/**")
-    exclude("com/tonic/rlmixin/**")
     exclude("**/mappings.json")
 
     transform(com.github.jengelman.gradle.plugins.shadow.transformers.AppendingTransformer::class.java) {

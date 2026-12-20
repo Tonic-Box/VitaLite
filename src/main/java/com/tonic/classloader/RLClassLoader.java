@@ -1,7 +1,6 @@
 package com.tonic.classloader;
 
 import com.tonic.VitaLite;
-import com.tonic.util.asm.SignerMapper;
 import com.tonic.vitalite.Main;
 import com.tonic.model.Libs;
 
@@ -89,7 +88,7 @@ public class RLClassLoader extends URLClassLoader {
                     return loadedClass;
                 }
 
-                if (SignerMapper.shouldIgnore(name)) {
+                if (SignedClasses.contains(name)) {
                     Class<?> clazz = loadClassFromSignedJar(name);
                     Object[] signers = clazz.getSigners();
                     if(signers == null || signers.length == 0)

@@ -16,7 +16,6 @@ public class Libs
     private final Artifact other = new Artifact();
     private final Artifact runelite = new Artifact();
     private final Artifact gamepack = new Artifact();
-    private final Artifact gamepackClean = new Artifact();
     private final Map<String, Certificate[]> classCerts = new HashMap<>();
     private final Map<String, URL> urls = new HashMap<>();
 

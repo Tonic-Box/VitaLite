@@ -1,6 +1,8 @@
 package com.tonic.patch;
 
 import com.tonic.VitaLite;
+import com.tonic.classloader.ProxyClassProvider;
+import com.tonic.classloader.SignedClasses;
 import com.tonic.vitalite.Main;
 
 import java.io.ByteArrayOutputStream;
@@ -9,6 +11,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
 import java.util.stream.Stream;
@@ -17,10 +20,12 @@ import java.util.zip.ZipInputStream;
 
 /**
  * Applies pre-generated binary patches to bytecode at runtime.
- * Used in production mode to avoid heavy ASM transformation overhead.
+ * The patches are generated at build time by the injector.
  */
 public class PatchApplier {
-    static final String VERSION_KEY = "runelite.version";
+    public static final String VERSION_KEY = "runelite.version";
+    public static final String SIGNED_KEY = "signed.classes";
+    public static final String PROXY_PREFIX = "proxies/";
     private static final String CLIENT_JAR_PREFIX = "client-";
 
     /**
@@ -37,7 +42,7 @@ public class PatchApplier {
 
         try (InputStream resourceStream = VitaLite.class.getResourceAsStream("patches.zip")) {
             if (resourceStream == null) {
-                throw new RuntimeException("patches.zip not found in resources. Run with --runInjector to generate patches.");
+                throw new RuntimeException("patches.zip not found in resources. Run the generatePatches Gradle task to generate patches.");
             }
 
             try (ZipInputStream zis = new ZipInputStream(resourceStream)) {
@@ -49,6 +54,7 @@ public class PatchApplier {
                         Properties metadata = new Properties();
                         metadata.load(zis);
                         checkVersion(metadata.getProperty(VERSION_KEY));
+                        SignedClasses.addAll(Arrays.asList(metadata.getProperty(SIGNED_KEY, "").split(",")));
                         zis.closeEntry();
                         continue;
                     }
@@ -71,7 +77,9 @@ public class PatchApplier {
                     String className = extractClassName(name);
 
                     // Apply patch immediately based on type
-                    if (name.startsWith("gamepack/")) {
+                    if (name.startsWith(PROXY_PREFIX)) {
+                        ProxyClassProvider.PROXY_CLASSES.put(className, diffBytes);
+                    } else if (name.startsWith("gamepack/")) {
                         byte[] original = Main.LIBS.getGamepack().classes.get(className);
                         if (original == null) {
                             System.err.println("[PatchApplier] Warning: No original bytecode for " + className);
@@ -112,7 +120,7 @@ public class PatchApplier {
      * @return the version of the one RuneLite client jar in the repository, or null when there is not exactly one
      * @throws IOException if the repository cannot be listed
      */
-    static String repositoryVersion() throws IOException {
+    public static String repositoryVersion() throws IOException {
         List<String> versions = new ArrayList<>();
         try (Stream<Path> files = Files.list(Main.REPOSITORY_DIR)) {
             files.map(file -> file.getFileName().toString())
@@ -133,8 +141,8 @@ public class PatchApplier {
         int firstSlash = zipEntryName.indexOf('/');
         String pathWithoutPrefix = zipEntryName.substring(firstSlash + 1);
 
-        // Remove .diff extension
-        String pathWithoutExtension = pathWithoutPrefix.replace(".diff", "");
+        // Remove the .diff or .class extension
+        String pathWithoutExtension = pathWithoutPrefix.substring(0, pathWithoutPrefix.lastIndexOf('.'));
 
         // Convert slashes to dots
         return pathWithoutExtension.replace('/', '.');

@@ -1,6 +1,5 @@
 package com.tonic.vitalite;
 
-import com.tonic.injector.util.InjectionFailures;
 import com.tonic.Logger;
 import com.tonic.Static;
 import com.tonic.logging.LogFileManager;
@@ -8,12 +7,8 @@ import com.tonic.VitaLiteOptions;
 import com.tonic.bootstrap.RLUpdater;
 import com.tonic.classloader.RLClassLoader;
 import com.tonic.util.MappingProvider;
-import com.tonic.util.asm.SignerMapper;
 import com.tonic.runelite.Install;
 import com.tonic.runelite.jvm.JvmParams;
-import com.tonic.injector.Injector;
-import com.tonic.injector.RLInjector;
-import com.tonic.patch.PatchGenerator;
 import com.tonic.patch.PatchApplier;
 import com.tonic.model.Libs;
 import com.tonic.services.AutoLogin;
@@ -24,6 +19,7 @@ import com.tonic.util.LauncherCom;
 
 import javax.swing.*;
 import java.io.File;
+import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -72,30 +68,9 @@ public class Main {
         JvmParams.set();
         RLUpdater.run();
         loadArtifacts();
-        SignerMapper.map();
         LIBS.releaseOther();
         loadClassLoader();
-
-        if(optionsParser.isRunInjector())
-        {
-            // IDE/Dev mode: Run full ASM injection pipeline and generate patches
-            PatchGenerator.enableCapture();
-            Injector.patch();
-            RLInjector.patch();
-            InjectionFailures.throwIfAny();
-            try {
-                String resourcesPath = "src/main/resources";
-                PatchGenerator.writePatchesZip(resourcesPath);
-                System.out.println("[Main] Patch generation complete: " + PatchGenerator.getStatistics());
-            } catch (Exception e) {
-                System.err.println("[Main] Failed to write patches.zip: " + e.getMessage());
-                e.printStackTrace();
-            }
-        }
-        else
-        {
-            PatchApplier.applyPatches();
-        }
+        PatchApplier.applyPatches();
 
         MappingProvider.getMappings().clear();
         if(optionsParser.getPort() != null)
@@ -111,29 +86,40 @@ public class Main {
     {
         try
         {
-            File[] jarfiles = REPOSITORY_DIR.toFile().listFiles(f ->
-                    f.getName().endsWith(".jar") &&
-                            !f.getName().contains("guice") &&
-                            !f.getName().contains("javax") &&
-                            !f.getName().contains("guava") &&
-                            !f.getName().contains("logback-core") &&
-                            !f.getName().contains("logback-classic") &&
-                            !f.getName().contains("slf4j-api")
-            );
-            if(jarfiles == null)
-                throw new Exception();
-            URLS = new URL[jarfiles.length];
-            for (int i = 0; i < jarfiles.length; i++)
-            {
-                URLS[i] = jarfiles[i].toURI().toURL();
-            }
-
+            URLS = repositoryJars();
             LIBS = new Libs(URLS);
         }
         catch (Exception e) {
             e.printStackTrace();
             System.exit(0);
         }
+    }
+
+    /**
+     * @return the RuneLite artifacts in the repository that the client loads itself
+     * @throws IOException if the repository cannot be listed
+     */
+    public static URL[] repositoryJars() throws IOException
+    {
+        File[] jarfiles = REPOSITORY_DIR.toFile().listFiles(f ->
+                f.getName().endsWith(".jar") &&
+                        !f.getName().contains("guice") &&
+                        !f.getName().contains("javax") &&
+                        !f.getName().contains("guava") &&
+                        !f.getName().contains("logback-core") &&
+                        !f.getName().contains("logback-classic") &&
+                        !f.getName().contains("slf4j-api")
+        );
+        if (jarfiles == null)
+        {
+            throw new IOException("cannot list " + REPOSITORY_DIR);
+        }
+        URL[] urls = new URL[jarfiles.length];
+        for (int i = 0; i < jarfiles.length; i++)
+        {
+            urls[i] = jarfiles[i].toURI().toURL();
+        }
+        return urls;
     }
 
     private static void loadClassLoader() {
