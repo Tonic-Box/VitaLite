@@ -2,6 +2,7 @@ package com.tonic.services.hotswapper;
 
 import com.tonic.Logger;
 import com.tonic.Static;
+import com.tonic.services.hub.HubLoader;
 import com.tonic.services.streamer.MirrorLook;
 import com.tonic.util.ReflectBuilder;
 import net.runelite.client.plugins.Plugin;
@@ -14,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.FileVisitOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -105,7 +107,8 @@ public class PluginReloader {
             }
             loadPlugin(jarFile, List.of(), true);
             return true;
-        } catch (Exception e) {
+        } catch (Exception | LinkageError e) {
+            Logger.error("Failed to reload " + jarFile.getName() + ": " + e);
             e.printStackTrace();
             return false;
         }
@@ -140,6 +143,19 @@ public class PluginReloader {
         return true;
     }
 
+    private static void discard(PluginManager manager, PluginClassLoader classLoader) {
+        for (Plugin plugin : new ArrayList<>(manager.getPlugins())) {
+            if (plugin.getClass().getClassLoader() == classLoader) {
+                manager.remove(plugin);
+            }
+        }
+        try {
+            classLoader.close();
+        } catch (IOException e) {
+            Logger.error("Failed to close " + classLoader.getPluginFile().getName() + ": " + e);
+        }
+    }
+
     /**
      * Loads a plugin jar, optionally starting its plugins.
      *
@@ -151,9 +167,43 @@ public class PluginReloader {
      * @throws Exception if the jar cannot be loaded
      */
     public static List<Plugin> loadPlugin(File jarFile, List<ClassLoader> dependencies, boolean start) throws Exception {
+        return loadPlugin(jarFile, Static.getClassLoader(), dependencies, start);
+    }
+
+    /**
+     * Loads every plugin jar in the sideloaded-plugins folder at client startup, then the Hub's installed plugins; a jar
+     * that fails to load is logged and skipped.
+     *
+     * @param manager the client's plugin manager
+     */
+    public static void loadSideloaded(PluginManager manager) {
+        usePluginManager(manager);
+        File[] jars = Static.RUNELITE_DIR.resolve("sideloaded-plugins").toFile().listFiles(file -> file.isFile() && file.getName().endsWith(".jar"));
+        if (jars != null) {
+            Arrays.sort(jars);
+            for (File jar : jars) {
+                try {
+                    loadPlugin(jar, manager.getClass().getClassLoader(), List.of(), false);
+                } catch (Exception | LinkageError e) {
+                    Logger.error("Sideloaded plugin " + jar.getName() + " was not loaded: " + e);
+                    e.printStackTrace();
+                }
+            }
+        }
+        registerLoaded(manager);
+        HubLoader.load(manager);
+    }
+
+    private static List<Plugin> loadPlugin(File jarFile, ClassLoader parent, List<ClassLoader> dependencies, boolean start) throws Exception {
         PluginManager manager = pluginManager();
-        PluginClassLoader classLoader = new PluginClassLoader(jarFile, Static.getClassLoader(), dependencies);
-        List<Plugin> plugins = manager.loadPlugins(classLoader.getClasses(), null);
+        PluginClassLoader classLoader = new PluginClassLoader(jarFile, parent, dependencies);
+        List<Plugin> plugins;
+        try {
+            plugins = manager.loadPlugins(classLoader.getClasses(), null);
+        } catch (Exception | LinkageError e) {
+            discard(manager, classLoader);
+            throw e;
+        }
         PluginContext.getLoadedPlugins().put(jarFile.getAbsolutePath(), new PluginContext(classLoader, plugins, jarFile.lastModified()));
         if (start) {
             manager.loadDefaultPluginConfiguration(plugins);

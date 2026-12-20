@@ -1,12 +1,7 @@
 package com.tonic.rlmixins;
 
 import com.tonic.analysis.CodeWriter;
-import com.tonic.analysis.instruction.CheckCastInstruction;
 import com.tonic.analysis.instruction.Instruction;
-import com.tonic.analysis.instruction.InvokeInsn;
-import com.tonic.analysis.instruction.InvokeSpecialInstruction;
-import com.tonic.analysis.instruction.InvokeStaticInstruction;
-import com.tonic.analysis.instruction.NewObjectInstruction;
 import com.tonic.builder.CodeBuilder;
 import com.tonic.injector.annotations.*;
 import com.tonic.injector.util.Code;
@@ -18,9 +13,6 @@ import java.util.Map;
 
 @Mixin("net/runelite/client/plugins/PluginManager")
 public class PluginManagerMixin {
-    private static final String PLUGIN_LOADER = "net/runelite/client/plugins/PluginClassLoader";
-    private static final String HOTSWAP_LOADER = "com/tonic/services/hotswapper/PluginClassLoader";
-
     private static final List<String> allowed = new ArrayList<>()
     {{
         add("net.runelite.client.plugins.config");
@@ -39,99 +31,15 @@ public class PluginManagerMixin {
 
     @Insert(
             method = "loadSideLoadPlugins",
-            at = @At(
-                    value = AtTarget.GETFIELD,
-                    owner = "net/runelite/client/plugins/PluginManager",
-                    target = "developerMode"
-            ),
             raw = true
     )
-    public static void loadSideLoadPlugins(CodeWriter code, Instruction insertionPoint)
+    public static void loadSideLoadPlugins(CodeWriter code)
     {
-        Code.after(code, insertionPoint, CodeBuilder.detached().pop().iconst(1));
-        removeSideLoadLog(code);
-
-        for (int i = code.getInstructionList().size() - 1; i >= 0; i--)
-        {
-            useHotswapLoader(code, code.getInstructionList().get(i));
-        }
-
-        for (int i = code.getInstructionList().size() - 1; i >= 0; i--)
-        {
-            List<Instruction> instructions = code.getInstructionList();
-            if (!Code.calls(instructions.get(i), "com/google/common/reflect/ClassPath", "from"))
-            {
-                continue;
-            }
-            int end = i;
-            while (end < instructions.size() && !(instructions.get(end) instanceof CheckCastInstruction && ((CheckCastInstruction) instructions.get(end)).resolveClass().equals("java/util/List")))
-            {
-                end++;
-            }
-            if (end == instructions.size())
-            {
-                continue;
-            }
-            List<Instruction> scan = new ArrayList<>(instructions.subList(i + 1, end + 1));
-            Code.replace(code, instructions.get(i), CodeBuilder.detached().checkcast(HOTSWAP_LOADER).invokevirtual(HOTSWAP_LOADER, "getClasses", "()Ljava/util/List;"));
-            code.removeInstructions(scan);
-        }
-
-        for (Instruction exit : Code.returns(code))
-        {
-            Code.before(code, exit, CodeBuilder.detached()
-                    .aload(0)
-                    .invokestatic("com/tonic/services/hotswapper/PluginReloader", "registerLoaded", "(Lnet/runelite/client/plugins/PluginManager;)V")
-                    .aload(0)
-                    .invokestatic("com/tonic/services/hub/HubLoader", "load", "(Lnet/runelite/client/plugins/PluginManager;)V"));
-        }
-    }
-
-    private static void removeSideLoadLog(CodeWriter code)
-    {
-        List<Instruction> instructions = code.getInstructionList();
-        for (int i = 0; i < instructions.size() - 3; i++)
-        {
-            if (Code.is(instructions.get(i), Opcode.GETSTATIC)
-                    && "Side-loading plugin {}".equals(Code.constant(instructions.get(i + 1)))
-                    && Code.isLoad(instructions.get(i + 2), 'a')
-                    && instructions.get(i + 3) instanceof InvokeInsn
-                    && ((InvokeInsn) instructions.get(i + 3)).getMethodName().equals("info"))
-            {
-                code.removeInstructions(new ArrayList<>(instructions.subList(i, i + 4)));
-                return;
-            }
-        }
-    }
-
-    private static void useHotswapLoader(CodeWriter code, Instruction instruction)
-    {
-        if (instruction instanceof NewObjectInstruction && ((NewObjectInstruction) instruction).resolveClass().equals(PLUGIN_LOADER))
-        {
-            Code.replace(code, instruction, CodeBuilder.detached().new_(HOTSWAP_LOADER));
-        }
-        else if (instruction instanceof CheckCastInstruction && ((CheckCastInstruction) instruction).resolveClass().equals(PLUGIN_LOADER))
-        {
-            Code.replace(code, instruction, CodeBuilder.detached().checkcast(HOTSWAP_LOADER));
-        }
-        else if (instruction instanceof InvokeInsn && ((InvokeInsn) instruction).getOwnerClass().equals(PLUGIN_LOADER))
-        {
-            InvokeInsn call = (InvokeInsn) instruction;
-            CodeBuilder moved = CodeBuilder.detached();
-            if (call instanceof InvokeSpecialInstruction)
-            {
-                moved.invokespecial(HOTSWAP_LOADER, call.getMethodName(), call.getMethodDescriptor());
-            }
-            else if (call instanceof InvokeStaticInstruction)
-            {
-                moved.invokestatic(HOTSWAP_LOADER, call.getMethodName(), call.getMethodDescriptor());
-            }
-            else
-            {
-                moved.invokevirtual(HOTSWAP_LOADER, call.getMethodName(), call.getMethodDescriptor());
-            }
-            Code.replace(code, instruction, moved);
-        }
+        code.replaceBody(CodeBuilder.detached()
+                .aload(0)
+                .invokestatic("com/tonic/services/hotswapper/PluginReloader", "loadSideloaded", "(Lnet/runelite/client/plugins/PluginManager;)V")
+                .vreturn()
+                .assemble(Code.owner(code)));
     }
 
     @Insert(
