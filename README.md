@@ -41,6 +41,19 @@ VitaLite is a launcher for RuneLite that offers additional features and customiz
 1. Run the `buildAndPublishAll` gradle task to build the artifacts and setup the main module correctly
 2. Run the `com.tonic.VitaLite` main class to launch the client
 
+### Running the injector
+The injector and the mixins are build-time code (`src/injector/java`) and are not part of the client jar. The client only applies the patches the injector produced (`src/main/resources/com/tonic/patches.zip`).
+
+After changing a mixin, or after a RuneLite update, regenerate the patches and then launch the client as usual:
+```
+./gradlew generatePatches
+```
+To also dump the patched gamepack to a jar:
+```
+./gradlew generatePatches -Prsdump=C:\path\to\gamepack.jar
+```
+In IntelliJ the task is under `VitaLite > Tasks > build > generatePatches`.
+
 ## Contributing
 1. Fork the repository
 2. Create a feature branch
@@ -51,13 +64,10 @@ VitaLite is a launcher for RuneLite that offers additional features and customiz
 ## Client Command Line Options
 | Option         | Type    | Description                                                                                       |
 |----------------|---------|---------------------------------------------------------------------------------------------------|
-| `-runInjector` | Boolean | Run the injector on startup and update patch difs (for mixin development)                         |
-| `--rsdump`     | String  | Path to dump the gamepack to (optional, needs `-runInjector`)                                     |
 | `-noPlugins`   | Boolean | Disables loading of core plugins                                                                  |
 | `-min`         | Boolean | Low memory mode: turns on `-noPlugins` and `-noMusic`                                             |
 | `-noMusic`     | Boolean | Prevent the loading of music and sound effects                                                    |
 | `-help`        | Boolean | Displays help information about command line options                                              |
-| `--legacyLogin` | String | details for logging int (user:pass)                                                               |
 | `--jagexLogin` | String | details for logging int (sessionID:characterID:displayName)  or path to runelite credentials file |
 | `--proxy`      | String  | Set a proxy server to use (e.g., ip:port or ip:port:username:password)                            |
 | `-disableMouseHook` | Boolean | Disable RuneLite's mousehook rlicn DLL from being loaded or called |
