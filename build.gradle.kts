@@ -8,7 +8,7 @@ plugins {
     id("maven-publish")
 }
 
-val vitaVersion by extra("4")
+val vitaVersion by extra("5")
 val runeliteVersion by extra("1.13.10")
 
 group = "com.tonic"
@@ -377,16 +377,9 @@ tasks.register<Exec>("publishRelease") {
     dependsOn("buildRelease")
 
     val tag = "${runeliteVersion}_${vitaVersion}"
-    val title = "${tag}-bugfix"
+    val title = "${tag}-feature"
     val body = "# ${tag}\n" +
-            "- API bug fixes (tasks, bank, queries, items, shop)\n" +
-            "- Walker and sailing fixes\n" +
-            "- Fix mouse movement packets and string dialogue input\n" +
-            "- Security hardening (hub, IPC, proxy, streamer mode)\n" +
-            "- Client starts when update checks fail\n" +
-            "- Launch option fixes; -noMusic works on release builds\n" +
-            "- Injector diagnostics\n" +
-            "- Updated docs"
+            "- Rewrote VitaLites injector to use YABR"
     val zipFile = layout.buildDirectory.file("libs/VitaLite-${project.version}.zip").get().asFile
 
     doFirst {
