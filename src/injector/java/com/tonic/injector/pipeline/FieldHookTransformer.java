@@ -1,20 +1,20 @@
 package com.tonic.injector.pipeline;
 
-import com.tonic.analysis.CodeWriter;
-import com.tonic.analysis.instruction.Instruction;
-import com.tonic.analysis.instruction.PutFieldInstruction;
-import com.tonic.builder.CodeBuilder;
+import com.tonic.yabr.analysis.CodeWriter;
+import com.tonic.yabr.analysis.instruction.Instruction;
+import com.tonic.yabr.analysis.instruction.PutFieldInstruction;
+import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.injector.Injector;
 import com.tonic.injector.annotations.FieldHook;
 import com.tonic.injector.util.Annotations;
 import com.tonic.injector.util.Code;
 import com.tonic.injector.util.Mixins;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.ConstPool;
-import com.tonic.parser.MethodEntry;
-import com.tonic.parser.constpool.FieldRefItem;
-import com.tonic.parser.constpool.Item;
-import com.tonic.type.TypeDescriptor;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.ConstPool;
+import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.parser.constpool.FieldRefItem;
+import com.tonic.yabr.parser.constpool.Item;
+import com.tonic.yabr.type.TypeDescriptor;
 import com.tonic.util.MappingProvider;
 import com.tonic.util.dto.JField;
 

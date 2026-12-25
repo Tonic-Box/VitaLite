@@ -1,16 +1,16 @@
 package com.tonic.rlmixins;
 
-import com.tonic.analysis.CodeWriter;
-import com.tonic.analysis.instruction.GetFieldInstruction;
-import com.tonic.analysis.instruction.Instruction;
-import com.tonic.analysis.instruction.InvokeInsn;
-import com.tonic.builder.CodeBuilder;
+import com.tonic.yabr.analysis.CodeWriter;
+import com.tonic.yabr.analysis.instruction.GetFieldInstruction;
+import com.tonic.yabr.analysis.instruction.Instruction;
+import com.tonic.yabr.analysis.instruction.InvokeInsn;
+import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.injector.annotations.ClassMod;
 import com.tonic.injector.annotations.Mixin;
 import com.tonic.injector.util.Code;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
-import com.tonic.util.Opcode;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.util.Opcode;
 
 import java.util.List;
 

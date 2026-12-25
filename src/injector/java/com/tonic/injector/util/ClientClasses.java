@@ -1,6 +1,6 @@
 package com.tonic.injector.util;
 
-import com.tonic.parser.ClassFile;
+import com.tonic.yabr.parser.ClassFile;
 
 import java.io.IOException;
 import java.io.InputStream;

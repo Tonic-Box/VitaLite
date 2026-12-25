@@ -1,8 +1,8 @@
 package com.tonic.injector.util;
 
-import com.tonic.analysis.instruction.InvokeInsn;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.analysis.instruction.InvokeInsn;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
 import com.tonic.util.dto.JMethod;
 
 import java.util.List;

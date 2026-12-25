@@ -1,10 +1,10 @@
 package com.tonic.injector.util;
 
-import com.tonic.builder.CodeBuilder;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
-import com.tonic.type.TypeDescriptor;
-import com.tonic.util.Modifiers;
+import com.tonic.yabr.builder.CodeBuilder;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.TypeDescriptor;
+import com.tonic.yabr.util.Modifiers;
 
 import java.util.List;
 

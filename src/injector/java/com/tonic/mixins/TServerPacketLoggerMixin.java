@@ -1,21 +1,21 @@
 package com.tonic.mixins;
 
 import com.tonic.Static;
-import com.tonic.analysis.CodeWriter;
-import com.tonic.analysis.instruction.GetFieldInstruction;
-import com.tonic.analysis.instruction.Instruction;
+import com.tonic.yabr.analysis.CodeWriter;
+import com.tonic.yabr.analysis.instruction.GetFieldInstruction;
+import com.tonic.yabr.analysis.instruction.Instruction;
 import com.tonic.api.TClient;
 import com.tonic.api.TPacketBuffer;
 import com.tonic.api.TPacketWriter;
 import com.tonic.api.TServerPacket;
-import com.tonic.builder.CodeBuilder;
+import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.events.PacketReceived;
 import com.tonic.injector.annotations.*;
 import com.tonic.injector.util.Code;
 import com.tonic.injector.util.InjectionFailures;
 import com.tonic.model.ui.VitaLiteOptionsPanel;
 import com.tonic.util.MappingProvider;
-import com.tonic.util.Opcode;
+import com.tonic.yabr.util.Opcode;
 import com.tonic.util.dto.JClass;
 import com.tonic.util.dto.JField;
 

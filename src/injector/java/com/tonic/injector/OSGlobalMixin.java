@@ -1,19 +1,19 @@
 package com.tonic.injector;
 
-import com.tonic.analysis.CodeWriter;
-import com.tonic.analysis.instruction.GetFieldInstruction;
-import com.tonic.analysis.instruction.Instruction;
-import com.tonic.analysis.instruction.InvokeInsn;
-import com.tonic.analysis.instruction.InvokeStaticInstruction;
+import com.tonic.yabr.analysis.CodeWriter;
+import com.tonic.yabr.analysis.instruction.GetFieldInstruction;
+import com.tonic.yabr.analysis.instruction.Instruction;
+import com.tonic.yabr.analysis.instruction.InvokeInsn;
+import com.tonic.yabr.analysis.instruction.InvokeStaticInstruction;
 import com.tonic.bootstrap.JdkVersionUtil;
-import com.tonic.builder.CodeBuilder;
+import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.injector.util.Code;
 import com.tonic.injector.util.InjectionFailures;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
-import com.tonic.type.TypeDescriptor;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.TypeDescriptor;
 import com.tonic.util.MappingProvider;
-import com.tonic.util.Opcode;
+import com.tonic.yabr.util.Opcode;
 import com.tonic.util.dto.JField;
 
 import java.util.List;

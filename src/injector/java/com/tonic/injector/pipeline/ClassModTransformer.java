@@ -1,8 +1,8 @@
 package com.tonic.injector.pipeline;
 
 import com.tonic.injector.util.TransformerUtil;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
 
 /**
  * Hands a mixin's target class to a hook that edits it directly.

@@ -1,9 +1,9 @@
 package com.tonic.injector.pipeline;
 
-import com.tonic.analysis.CodeWriter;
-import com.tonic.analysis.instruction.FieldInsn;
-import com.tonic.analysis.instruction.Instruction;
-import com.tonic.builder.CodeBuilder;
+import com.tonic.yabr.analysis.CodeWriter;
+import com.tonic.yabr.analysis.instruction.FieldInsn;
+import com.tonic.yabr.analysis.instruction.Instruction;
+import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.injector.annotations.At;
 import com.tonic.injector.annotations.AtTarget;
 import com.tonic.injector.annotations.Insert;
@@ -16,9 +16,9 @@ import com.tonic.injector.util.InjectionFailures;
 import com.tonic.injector.util.MethodUtil;
 import com.tonic.injector.util.Mixins;
 import com.tonic.injector.util.TransformerUtil;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
-import com.tonic.type.TypeDescriptor;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.TypeDescriptor;
 import com.tonic.util.MappingProvider;
 
 import java.util.ArrayList;

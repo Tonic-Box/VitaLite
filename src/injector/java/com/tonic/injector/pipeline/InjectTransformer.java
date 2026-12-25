@@ -1,16 +1,16 @@
 package com.tonic.injector.pipeline;
 
-import com.tonic.analysis.MethodGrafter;
-import com.tonic.builder.CodeBuilder;
+import com.tonic.yabr.analysis.MethodGrafter;
+import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.injector.annotations.Delegate;
 import com.tonic.injector.util.Annotations;
 import com.tonic.injector.util.ClientClasses;
 import com.tonic.injector.util.Code;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.FieldEntry;
-import com.tonic.parser.MethodEntry;
-import com.tonic.type.TypeDescriptor;
-import com.tonic.util.Modifiers;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.FieldEntry;
+import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.TypeDescriptor;
+import com.tonic.yabr.util.Modifiers;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +20,7 @@ import java.util.List;
  */
 public final class InjectTransformer
 {
-    private static final String[] INJECTION_TIME_TYPES = {"Lcom/tonic/analysis/", "Lcom/tonic/parser/", "Lcom/tonic/builder/", "Lcom/tonic/injector/"};
+    private static final String[] INJECTION_TIME_TYPES = {"Lcom/tonic/yabr/analysis/", "Lcom/tonic/yabr/parser/", "Lcom/tonic/yabr/builder/", "Lcom/tonic/injector/"};
 
     private InjectTransformer()
     {

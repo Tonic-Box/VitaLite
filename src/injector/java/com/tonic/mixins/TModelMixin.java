@@ -1,15 +1,15 @@
 package com.tonic.mixins;
 
-import com.tonic.analysis.CodeWriter;
+import com.tonic.yabr.analysis.CodeWriter;
 import com.tonic.api.TModel;
-import com.tonic.builder.CodeBuilder;
+import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.injector.annotations.ClassMod;
 import com.tonic.injector.annotations.Inject;
 import com.tonic.injector.annotations.Mixin;
 import com.tonic.injector.annotations.Shadow;
 import com.tonic.injector.util.Code;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
 import com.tonic.util.MappingProvider;
 import com.tonic.util.dto.JClass;
 import com.tonic.util.dto.JMethod;

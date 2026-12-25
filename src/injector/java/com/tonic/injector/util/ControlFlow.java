@@ -1,10 +1,10 @@
 package com.tonic.injector.util;
 
-import com.tonic.analysis.CodeWriter;
-import com.tonic.analysis.instruction.GotoInstruction;
-import com.tonic.analysis.instruction.Instruction;
-import com.tonic.analysis.instruction.LookupSwitchInstruction;
-import com.tonic.analysis.instruction.TableSwitchInstruction;
+import com.tonic.yabr.analysis.CodeWriter;
+import com.tonic.yabr.analysis.instruction.GotoInstruction;
+import com.tonic.yabr.analysis.instruction.Instruction;
+import com.tonic.yabr.analysis.instruction.LookupSwitchInstruction;
+import com.tonic.yabr.analysis.instruction.TableSwitchInstruction;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

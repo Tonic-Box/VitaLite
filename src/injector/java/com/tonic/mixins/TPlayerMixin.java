@@ -1,12 +1,12 @@
 package com.tonic.mixins;
 
-import com.tonic.analysis.CodeWriter;
-import com.tonic.builder.CodeBuilder;
+import com.tonic.yabr.analysis.CodeWriter;
+import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.injector.annotations.ClassMod;
 import com.tonic.injector.annotations.Mixin;
 import com.tonic.injector.util.Code;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
 
 import java.util.List;
 

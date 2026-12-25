@@ -1,9 +1,9 @@
 package com.tonic.injector;
 
-import com.tonic.builder.CodeBuilder;
+import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.injector.util.Code;
-import com.tonic.parser.ClassFile;
-import com.tonic.util.Modifiers;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.util.Modifiers;
 
 import java.io.IOException;
 import java.util.Map;

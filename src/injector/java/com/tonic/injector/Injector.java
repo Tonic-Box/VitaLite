@@ -29,9 +29,9 @@ import com.tonic.injector.util.Classes;
 import com.tonic.injector.util.MemberCheck;
 import com.tonic.injector.util.Mixins;
 import com.tonic.model.Libs;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.FieldEntry;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.FieldEntry;
+import com.tonic.yabr.parser.MethodEntry;
 import com.tonic.util.MappingProvider;
 import com.tonic.util.dto.JClass;
 

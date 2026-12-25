@@ -1,21 +1,21 @@
 package com.tonic.injector.util;
 
-import com.tonic.analysis.CodeWriter;
-import com.tonic.analysis.instruction.ATHROWInstruction;
-import com.tonic.analysis.instruction.FieldInsn;
-import com.tonic.analysis.instruction.Instruction;
-import com.tonic.analysis.instruction.InvokeInsn;
-import com.tonic.analysis.instruction.InvokeSpecialInstruction;
-import com.tonic.analysis.instruction.LdcInsn;
-import com.tonic.analysis.instruction.LocalVarInstruction;
-import com.tonic.analysis.instruction.MethodReturnInstruction;
-import com.tonic.analysis.instruction.WideInstruction;
-import com.tonic.builder.CodeBuilder;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
-import com.tonic.type.TypeDescriptor;
-import com.tonic.util.Modifiers;
-import com.tonic.util.Opcode;
+import com.tonic.yabr.analysis.CodeWriter;
+import com.tonic.yabr.analysis.instruction.ATHROWInstruction;
+import com.tonic.yabr.analysis.instruction.FieldInsn;
+import com.tonic.yabr.analysis.instruction.Instruction;
+import com.tonic.yabr.analysis.instruction.InvokeInsn;
+import com.tonic.yabr.analysis.instruction.InvokeSpecialInstruction;
+import com.tonic.yabr.analysis.instruction.LdcInsn;
+import com.tonic.yabr.analysis.instruction.LocalVarInstruction;
+import com.tonic.yabr.analysis.instruction.MethodReturnInstruction;
+import com.tonic.yabr.analysis.instruction.WideInstruction;
+import com.tonic.yabr.builder.CodeBuilder;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.TypeDescriptor;
+import com.tonic.yabr.util.Modifiers;
+import com.tonic.yabr.util.Opcode;
 
 import java.util.ArrayList;
 import java.util.List;

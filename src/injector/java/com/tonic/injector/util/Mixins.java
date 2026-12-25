@@ -1,7 +1,7 @@
 package com.tonic.injector.util;
 
 import com.tonic.injector.annotations.Mixin;
-import com.tonic.parser.ClassFile;
+import com.tonic.yabr.parser.ClassFile;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;

@@ -1,10 +1,10 @@
 package com.tonic.injector.util;
 
-import com.tonic.analysis.CodeWriter;
-import com.tonic.analysis.instruction.GetFieldInstruction;
-import com.tonic.analysis.instruction.Instruction;
-import com.tonic.builder.CodeBuilder;
-import com.tonic.util.Opcode;
+import com.tonic.yabr.analysis.CodeWriter;
+import com.tonic.yabr.analysis.instruction.GetFieldInstruction;
+import com.tonic.yabr.analysis.instruction.Instruction;
+import com.tonic.yabr.builder.CodeBuilder;
+import com.tonic.yabr.util.Opcode;
 
 import java.util.Collections;
 import java.util.IdentityHashMap;

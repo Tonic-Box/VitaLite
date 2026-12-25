@@ -9,8 +9,8 @@ import com.tonic.injector.util.InjectionFailures;
 import com.tonic.injector.util.MemberCheck;
 import com.tonic.injector.util.Mixins;
 import com.tonic.model.Libs;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.FieldEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.FieldEntry;
 
 import java.util.HashMap;
 import java.util.Map;

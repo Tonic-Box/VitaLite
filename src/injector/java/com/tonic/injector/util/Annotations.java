@@ -1,15 +1,15 @@
 package com.tonic.injector.util;
 
-import com.tonic.builder.AnnotationBuilder;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.ConstPool;
-import com.tonic.parser.MemberEntry;
-import com.tonic.parser.attribute.Attribute;
-import com.tonic.parser.attribute.RuntimeVisibleAnnotationsAttribute;
-import com.tonic.parser.attribute.annotation.ElementValue;
-import com.tonic.parser.attribute.annotation.ElementValuePair;
-import com.tonic.parser.attribute.annotation.EnumConst;
-import com.tonic.type.TypeDescriptor;
+import com.tonic.yabr.builder.AnnotationBuilder;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.ConstPool;
+import com.tonic.yabr.parser.MemberEntry;
+import com.tonic.yabr.parser.attribute.Attribute;
+import com.tonic.yabr.parser.attribute.RuntimeVisibleAnnotationsAttribute;
+import com.tonic.yabr.parser.attribute.annotation.ElementValue;
+import com.tonic.yabr.parser.attribute.annotation.ElementValuePair;
+import com.tonic.yabr.parser.attribute.annotation.EnumConst;
+import com.tonic.yabr.type.TypeDescriptor;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Array;
@@ -118,9 +118,9 @@ public final class Annotations
         attributes.removeIf(attribute -> attribute instanceof RuntimeVisibleAnnotationsAttribute && ((RuntimeVisibleAnnotationsAttribute) attribute).getAnnotations().isEmpty());
     }
 
-    private static List<com.tonic.parser.attribute.annotation.Annotation> all(List<Attribute> attributes)
+    private static List<com.tonic.yabr.parser.attribute.annotation.Annotation> all(List<Attribute> attributes)
     {
-        List<com.tonic.parser.attribute.annotation.Annotation> annotations = new ArrayList<>();
+        List<com.tonic.yabr.parser.attribute.annotation.Annotation> annotations = new ArrayList<>();
         for (Attribute attribute : attributes)
         {
             if (attribute instanceof RuntimeVisibleAnnotationsAttribute)
@@ -134,7 +134,7 @@ public final class Annotations
     private static <A extends Annotation> A find(List<Attribute> attributes, ConstPool constPool, Class<A> type)
     {
         String descriptor = TypeDescriptor.forClass(type.getName().replace('.', '/')).getDescriptor();
-        for (com.tonic.parser.attribute.annotation.Annotation annotation : all(attributes))
+        for (com.tonic.yabr.parser.attribute.annotation.Annotation annotation : all(attributes))
         {
             if (utf8(constPool, annotation.getTypeIndex()).equals(descriptor))
             {
@@ -144,7 +144,7 @@ public final class Annotations
         return null;
     }
 
-    private static <A extends Annotation> A instance(Class<A> type, com.tonic.parser.attribute.annotation.Annotation annotation, ConstPool constPool)
+    private static <A extends Annotation> A instance(Class<A> type, com.tonic.yabr.parser.attribute.annotation.Annotation annotation, ConstPool constPool)
     {
         Map<String, ElementValue> values = new HashMap<>();
         for (ElementValuePair pair : annotation.getElementValuePairs())
@@ -174,7 +174,7 @@ public final class Annotations
             case 'e':
                 return Enum.valueOf((Class<? extends Enum>) type, utf8(constPool, ((EnumConst) value.getValue()).getConstNameIndex()));
             case '@':
-                return instance((Class<? extends Annotation>) type, (com.tonic.parser.attribute.annotation.Annotation) value.getValue(), constPool);
+                return instance((Class<? extends Annotation>) type, (com.tonic.yabr.parser.attribute.annotation.Annotation) value.getValue(), constPool);
             case '[':
                 List<ElementValue> elements = (List<ElementValue>) value.getValue();
                 Object array = Array.newInstance(type.getComponentType(), elements.size());

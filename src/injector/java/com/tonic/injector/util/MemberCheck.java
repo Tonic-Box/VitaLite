@@ -1,14 +1,14 @@
 package com.tonic.injector.util;
 
-import com.tonic.analysis.CodeWriter;
-import com.tonic.analysis.instruction.FieldInsn;
-import com.tonic.analysis.instruction.Instruction;
-import com.tonic.analysis.instruction.InvokeInsn;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.ConstPool;
-import com.tonic.parser.MemberEntry;
-import com.tonic.parser.constpool.ClassRefItem;
-import com.tonic.parser.constpool.Item;
+import com.tonic.yabr.analysis.CodeWriter;
+import com.tonic.yabr.analysis.instruction.FieldInsn;
+import com.tonic.yabr.analysis.instruction.Instruction;
+import com.tonic.yabr.analysis.instruction.InvokeInsn;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.ConstPool;
+import com.tonic.yabr.parser.MemberEntry;
+import com.tonic.yabr.parser.constpool.ClassRefItem;
+import com.tonic.yabr.parser.constpool.Item;
 
 import java.lang.invoke.MethodType;
 import java.lang.reflect.Method;

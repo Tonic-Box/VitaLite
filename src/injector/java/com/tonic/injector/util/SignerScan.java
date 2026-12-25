@@ -1,12 +1,12 @@
 package com.tonic.injector.util;
 
-import com.tonic.analysis.CodeWriter;
-import com.tonic.analysis.instruction.GetFieldInstruction;
-import com.tonic.analysis.instruction.Instruction;
-import com.tonic.analysis.instruction.InvokeVirtualInstruction;
+import com.tonic.yabr.analysis.CodeWriter;
+import com.tonic.yabr.analysis.instruction.GetFieldInstruction;
+import com.tonic.yabr.analysis.instruction.Instruction;
+import com.tonic.yabr.analysis.instruction.InvokeVirtualInstruction;
 import com.tonic.model.Libs;
-import com.tonic.parser.ClassFile;
-import com.tonic.type.TypeDescriptor;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.type.TypeDescriptor;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;

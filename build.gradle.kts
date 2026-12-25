@@ -239,7 +239,7 @@ dependencies {
     implementation("org.slf4j:slf4j-api:2.0.13")
     runtimeOnly("org.slf4j:slf4j-simple:2.0.13")
 
-    "injectorImplementation"("com.github.Tonic-Box:YABR:main-SNAPSHOT")
+    "injectorImplementation"("com.github.Tonic-Box:YABR:69dbb74cc3")
     "injectorCompileOnly"("org.projectlombok:lombok:1.18.24")
     "injectorAnnotationProcessor"("org.projectlombok:lombok:1.18.24")
 

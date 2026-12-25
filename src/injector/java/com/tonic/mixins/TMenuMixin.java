@@ -1,7 +1,7 @@
 package com.tonic.mixins;
 
-import com.tonic.analysis.CodeWriter;
-import com.tonic.analysis.instruction.Instruction;
+import com.tonic.yabr.analysis.CodeWriter;
+import com.tonic.yabr.analysis.instruction.Instruction;
 import com.tonic.api.TMenu;
 import com.tonic.injector.annotations.At;
 import com.tonic.injector.annotations.AtTarget;

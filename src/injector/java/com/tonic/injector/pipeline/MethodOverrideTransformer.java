@@ -1,11 +1,11 @@
 package com.tonic.injector.pipeline;
 
-import com.tonic.analysis.MethodGrafter;
+import com.tonic.yabr.analysis.MethodGrafter;
 import com.tonic.injector.annotations.MethodOverride;
 import com.tonic.injector.util.Annotations;
 import com.tonic.injector.util.TransformerUtil;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
 
 /**
  * Replaces the body of a method with the body of a mixin method.

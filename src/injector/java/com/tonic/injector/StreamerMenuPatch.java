@@ -1,13 +1,13 @@
 package com.tonic.injector;
 
-import com.tonic.analysis.CodeWriter;
-import com.tonic.analysis.instruction.Instruction;
+import com.tonic.yabr.analysis.CodeWriter;
+import com.tonic.yabr.analysis.instruction.Instruction;
 import com.tonic.injector.pipeline.RedirectTransformer;
 import com.tonic.injector.util.Code;
 import com.tonic.injector.util.InjectionFailures;
 import com.tonic.injector.util.StreamerBridges;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
 import com.tonic.util.MappingProvider;
 import com.tonic.util.dto.JClass;
 import com.tonic.util.dto.JMethod;

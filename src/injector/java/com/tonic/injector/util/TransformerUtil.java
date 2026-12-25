@@ -2,8 +2,8 @@ package com.tonic.injector.util;
 
 import com.tonic.injector.Injector;
 import com.tonic.injector.RLInjector;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
 import com.tonic.util.MappingProvider;
 import com.tonic.util.dto.JClass;
 import com.tonic.util.dto.JMethod;

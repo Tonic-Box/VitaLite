@@ -1,14 +1,14 @@
 package com.tonic.injector.pipeline;
 
-import com.tonic.builder.CodeBuilder;
+import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.injector.annotations.Construct;
 import com.tonic.injector.util.Annotations;
 import com.tonic.injector.util.Code;
 import com.tonic.injector.util.TransformerUtil;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.MethodEntry;
-import com.tonic.type.TypeDescriptor;
-import com.tonic.util.Modifiers;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.TypeDescriptor;
+import com.tonic.yabr.util.Modifiers;
 
 import java.util.Arrays;
 import java.util.List;

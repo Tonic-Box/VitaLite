@@ -1,6 +1,6 @@
 package com.tonic.injector.util;
 
-import com.tonic.builder.CodeBuilder;
+import com.tonic.yabr.builder.CodeBuilder;
 
 import java.util.function.Consumer;
 

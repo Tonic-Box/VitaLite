@@ -1,9 +1,9 @@
 package com.tonic.injector.util;
 
-import com.tonic.analysis.frame.TypeState;
+import com.tonic.yabr.analysis.frame.TypeState;
 import com.tonic.model.Libs;
-import com.tonic.parser.ClassFile;
-import com.tonic.parser.ClassPool;
+import com.tonic.yabr.parser.ClassFile;
+import com.tonic.yabr.parser.ClassPool;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
