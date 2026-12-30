@@ -7,8 +7,8 @@ import com.tonic.injector.util.Code;
 import com.tonic.injector.util.TransformerUtil;
 import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.AccessFlags;
 import com.tonic.yabr.type.TypeDescriptor;
-import com.tonic.yabr.util.Modifiers;
 
 import java.util.Arrays;
 import java.util.List;
@@ -43,7 +43,7 @@ public final class ConstructTransformer
         TypeDescriptor[] expected = constructor.getTypeDescriptor().getArgumentTypes();
         CodeBuilder body = Code.forward(CodeBuilder.detached().new_(constructed.getClassName()).dup(), List.of(parameters), List.of(expected), Code.firstParameterSlot(method));
         body.invokespecial(constructed.getClassName(), "<init>", constructor.getDesc()).areturn();
-        Code.define(site, method.getAccess() & ~Modifiers.ABSTRACT, method.getName(), method.getDesc(), body);
+        Code.define(site, method.getAccess() & ~AccessFlags.ACC_ABSTRACT, method.getName(), method.getDesc(), body);
     }
 
     private static MethodEntry constructor(ClassFile type, TypeDescriptor[] parameters)

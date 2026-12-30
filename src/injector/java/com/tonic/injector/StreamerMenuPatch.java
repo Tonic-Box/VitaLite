@@ -59,6 +59,7 @@ public final class StreamerMenuPatch
                 continue;
             }
             RedirectTransformer.redirect(code, texts.get(0), classFile.getClassName(), hook, StreamerBridges.STREAMER_MIRRORING);
+            code.write();
             patched++;
         }
         InjectionFailures.require(patched > 0, "streamer menu patch: no client method draws the menu");

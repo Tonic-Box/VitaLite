@@ -14,9 +14,9 @@ import com.tonic.injector.util.Mixins;
 import com.tonic.injector.util.TransformerUtil;
 import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.AccessFlags;
 import com.tonic.yabr.type.TypeDescriptor;
 import com.tonic.util.MappingProvider;
-import com.tonic.yabr.util.Modifiers;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,7 +47,7 @@ public final class RedirectTransformer
         try
         {
             Redirect redirect = Annotations.get(method, Redirect.class);
-            if (!Modifiers.isStatic(method.getAccess()))
+            if (!AccessFlags.isStatic(method.getAccess()))
             {
                 InjectionFailures.record(hook + ": the hook must be static");
                 return;
@@ -100,6 +100,7 @@ public final class RedirectTransformer
                 CodeWriter code = chosen.get(i).getKey();
                 redirect(code, code.getInstructionList().get(chosen.get(i).getValue()), target.getClassName(), method, redirect.gate());
             }
+            chosen.forEach(call -> call.getKey().write());
             System.out.println("Successfully redirected " + chosen.size() + " call(s) to " + method.getName());
         }
         catch (Exception | LinkageError e)

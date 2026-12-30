@@ -9,8 +9,8 @@ import com.tonic.injector.util.Code;
 import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.FieldEntry;
 import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.AccessFlags;
 import com.tonic.yabr.type.TypeDescriptor;
-import com.tonic.yabr.util.Modifiers;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -100,7 +100,7 @@ public final class InjectTransformer
         String calledOwner = target.substring(0, dot);
         MethodEntry called = staticMethod(ClientClasses.get(calledOwner), calledOwner, target.substring(dot + 1));
         List<TypeDescriptor> passed = new ArrayList<>();
-        if (!Modifiers.isStatic(hook.getAccess()))
+        if (!AccessFlags.isStatic(hook.getAccess()))
         {
             passed.add(TypeDescriptor.forClass(owner.getClassName()));
         }
@@ -129,7 +129,7 @@ public final class InjectTransformer
         {
             cast(body, returned, hookReturn, "the result of @Delegate " + target);
         }
-        return Code.define(owner, hook.getAccess() & ~Modifiers.NATIVE, hook.getName(), hook.getDesc(), body.return_(hookReturn));
+        return Code.define(owner, hook.getAccess() & ~AccessFlags.ACC_NATIVE, hook.getName(), hook.getDesc(), body.return_(hookReturn));
     }
 
     private static MethodEntry staticMethod(ClassFile type, String owner, String name)
@@ -141,7 +141,7 @@ public final class InjectTransformer
         MethodEntry found = null;
         for (MethodEntry candidate : type.getMethods())
         {
-            if (candidate.getName().equals(name) && Modifiers.isStatic(candidate.getAccess()))
+            if (candidate.getName().equals(name) && AccessFlags.isStatic(candidate.getAccess()))
             {
                 if (found != null)
                 {
@@ -154,11 +154,11 @@ public final class InjectTransformer
         {
             throw new IllegalArgumentException("@Delegate " + owner + " has no static method " + name);
         }
-        if (!Modifiers.isPublic(found.getAccess()) || !Modifiers.isPublic(type.getAccess()))
+        if (!AccessFlags.isPublic(found.getAccess()) || !AccessFlags.isPublic(type.getAccess()))
         {
             throw new IllegalArgumentException("@Delegate " + owner + "." + name + " is not public");
         }
-        if (Modifiers.isInterface(type.getAccess()))
+        if (AccessFlags.isInterface(type.getAccess()))
         {
             throw new IllegalArgumentException("@Delegate " + owner + " is an interface");
         }

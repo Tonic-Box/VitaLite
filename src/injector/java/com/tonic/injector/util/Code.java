@@ -1,7 +1,7 @@
 package com.tonic.injector.util;
 
 import com.tonic.yabr.analysis.CodeWriter;
-import com.tonic.yabr.analysis.instruction.ATHROWInstruction;
+import com.tonic.yabr.analysis.instruction.AThrowInstruction;
 import com.tonic.yabr.analysis.instruction.FieldInsn;
 import com.tonic.yabr.analysis.instruction.Instruction;
 import com.tonic.yabr.analysis.instruction.InvokeInsn;
@@ -9,12 +9,11 @@ import com.tonic.yabr.analysis.instruction.InvokeSpecialInstruction;
 import com.tonic.yabr.analysis.instruction.LdcInsn;
 import com.tonic.yabr.analysis.instruction.LocalVarInstruction;
 import com.tonic.yabr.analysis.instruction.MethodReturnInstruction;
-import com.tonic.yabr.analysis.instruction.WideInstruction;
 import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.AccessFlags;
 import com.tonic.yabr.type.TypeDescriptor;
-import com.tonic.yabr.util.Modifiers;
 import com.tonic.yabr.util.Opcode;
 
 import java.util.ArrayList;
@@ -118,7 +117,7 @@ public final class Code
      */
     public static boolean exits(Instruction instruction)
     {
-        return instruction instanceof MethodReturnInstruction || instruction instanceof ATHROWInstruction;
+        return instruction instanceof MethodReturnInstruction || instruction instanceof AThrowInstruction;
     }
 
     /**
@@ -187,8 +186,7 @@ public final class Code
         {
             return false;
         }
-        Opcode opcode = instruction instanceof WideInstruction ? ((WideInstruction) instruction).getModifiedOpcode() : Opcode.fromCode(instruction.getOpcode());
-        String mnemonic = opcode.getMnemonic();
+        String mnemonic = Opcode.fromCode(instruction.getOpcode()).getMnemonic();
         return mnemonic.startsWith(access, 1) && (kind == 0 || mnemonic.charAt(0) == kind);
     }
 
@@ -261,6 +259,19 @@ public final class Code
     }
 
     /**
+     * Puts a snippet at the start of a method; jumps back to the start do not run it again.
+     *
+     * @param method the method
+     * @param snippet what to insert
+     */
+    public static void prepend(MethodEntry method, CodeBuilder snippet)
+    {
+        CodeWriter code = new CodeWriter(method);
+        atStart(code, snippet);
+        code.write();
+    }
+
+    /**
      * Inserts a snippet at the start of a method; jumps back to the start do not run it again.
      *
      * @param code a method's code
@@ -284,8 +295,21 @@ public final class Code
     public static MethodEntry define(ClassFile owner, int access, String name, String descriptor, CodeBuilder body)
     {
         MethodEntry method = owner.createNewMethodWithDescriptor(access, name, descriptor);
-        new CodeWriter(method).replaceBody(body.assemble(owner));
+        setBody(method, body);
         return method;
+    }
+
+    /**
+     * Gives a method a new body.
+     *
+     * @param method the method
+     * @param body the code
+     */
+    public static void setBody(MethodEntry method, CodeBuilder body)
+    {
+        CodeWriter code = new CodeWriter(method);
+        code.replaceBody(body.assemble(method.getClassFile()));
+        code.write();
     }
 
     /**
@@ -321,11 +345,11 @@ public final class Code
      */
     public static CodeBuilder invoke(CodeBuilder builder, ClassFile owner, MethodEntry method)
     {
-        if (Modifiers.isStatic(method.getAccess()))
+        if (AccessFlags.isStatic(method.getAccess()))
         {
             return builder.invokestatic(owner.getClassName(), method.getName(), method.getDesc());
         }
-        if (Modifiers.isInterface(owner.getAccess()))
+        if (AccessFlags.isInterface(owner.getAccess()))
         {
             return builder.invokeinterface(owner.getClassName(), method.getName(), method.getDesc());
         }
@@ -347,7 +371,7 @@ public final class Code
      */
     public static int firstParameterSlot(MethodEntry method)
     {
-        return Modifiers.isStatic(method.getAccess()) ? 0 : 1;
+        return AccessFlags.isStatic(method.getAccess()) ? 0 : 1;
     }
 
 }

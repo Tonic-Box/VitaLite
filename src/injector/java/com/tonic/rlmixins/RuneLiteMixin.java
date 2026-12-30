@@ -9,7 +9,7 @@ import com.tonic.injector.annotations.Insert;
 import com.tonic.injector.annotations.Mixin;
 import com.tonic.injector.util.Code;
 import com.tonic.yabr.parser.ClassFile;
-import com.tonic.yabr.util.Modifiers;
+import com.tonic.yabr.type.AccessFlags;
 
 import java.util.ArrayList;
 
@@ -24,7 +24,7 @@ public class RuneLiteMixin {
             raw = true
     )
     public static void main(ClassFile classFile, CodeWriter code, Instruction insertionPoint) {
-        classFile.createNewField(Modifiers.PUBLIC | Modifiers.STATIC, "rlInstance", "Lnet/runelite/client/RuneLite;", new ArrayList<>());
+        classFile.createNewField(AccessFlags.ACC_PUBLIC | AccessFlags.ACC_STATIC, "rlInstance", "Lnet/runelite/client/RuneLite;", new ArrayList<>());
 
         Code.after(code, insertionPoint, CodeBuilder.detached()
                 .dup()

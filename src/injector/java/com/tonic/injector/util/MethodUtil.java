@@ -3,8 +3,8 @@ package com.tonic.injector.util;
 import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.AccessFlags;
 import com.tonic.yabr.type.TypeDescriptor;
-import com.tonic.yabr.util.Modifiers;
 
 import java.util.List;
 
@@ -32,8 +32,8 @@ public final class MethodUtil
     {
         TypeDescriptor[] hookParameters = hook.getTypeDescriptor().getArgumentTypes();
         TypeDescriptor[] targetParameters = target.getTypeDescriptor().getArgumentTypes();
-        boolean hookStatic = Modifiers.isStatic(hook.getAccess());
-        boolean targetStatic = Modifiers.isStatic(target.getAccess());
+        boolean hookStatic = AccessFlags.isStatic(hook.getAccess());
+        boolean targetStatic = AccessFlags.isStatic(target.getAccess());
         boolean receiverFirst = !hookStatic && targetStatic && targetParameters.length > 0 && owner.getClassName().equals(targetParameters[0].getInternalName());
         if (!hookStatic)
         {

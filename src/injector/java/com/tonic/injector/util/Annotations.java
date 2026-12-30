@@ -112,7 +112,6 @@ public final class Annotations
             if (attribute instanceof RuntimeVisibleAnnotationsAttribute && ((RuntimeVisibleAnnotationsAttribute) attribute).isVisible() == visible)
             {
                 ((RuntimeVisibleAnnotationsAttribute) attribute).getAnnotations().removeIf(annotation -> utf8(constPool, annotation.getTypeIndex()).contains(text));
-                attribute.updateLength();
             }
         }
         attributes.removeIf(attribute -> attribute instanceof RuntimeVisibleAnnotationsAttribute && ((RuntimeVisibleAnnotationsAttribute) attribute).getAnnotations().isEmpty());

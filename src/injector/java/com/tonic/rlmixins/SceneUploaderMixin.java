@@ -55,11 +55,12 @@ public class SceneUploaderMixin
                     code.removeInstruction(next);
                 }
             }
+            code.write();
         }
         MethodEntry renderableSize = uploader.getMethod("zoneRenderableSize", "(L" + zone + ";Lnet/runelite/api/Renderable;)V");
         if (renderableSize != null)
         {
-            new CodeWriter(renderableSize).replaceBody(CodeBuilder.detached()
+            Code.setBody(renderableSize, CodeBuilder.detached()
                     .aload(2)
                     .invokestatic(faces, "renderable", "(Lnet/runelite/api/Renderable;)J")
                     .lstore(3)
@@ -79,8 +80,7 @@ public class SceneUploaderMixin
                     .l2i()
                     .iadd()
                     .putfield(zone, "sizeA", "I")
-                    .vreturn()
-                    .assemble(uploader));
+                    .vreturn());
         }
     }
 

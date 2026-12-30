@@ -68,6 +68,7 @@ public final class FieldHookTransformer
                 if (!method.getName().equals(hook.getName()) || !method.getDesc().equals(hook.getDesc()))
                 {
                     instrument(code, hooked.getValue(), hook);
+                    code.write();
                 }
             }
         }

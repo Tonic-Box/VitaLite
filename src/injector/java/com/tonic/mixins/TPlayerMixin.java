@@ -1,6 +1,5 @@
 package com.tonic.mixins;
 
-import com.tonic.yabr.analysis.CodeWriter;
 import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.injector.annotations.ClassMod;
 import com.tonic.injector.annotations.Mixin;
@@ -27,7 +26,7 @@ public class TPlayerMixin
             {
                 continue;
             }
-            Code.atStart(new CodeWriter(method), CodeBuilder.detached().aload(0).invokevirtual(player.getClassName(), "getName", "()Ljava/lang/String;").ifnonnull("named").iconst(0).ireturn().label("named"));
+            Code.prepend(method, CodeBuilder.detached().aload(0).invokevirtual(player.getClassName(), "getName", "()Ljava/lang/String;").ifnonnull("named").iconst(0).ireturn().label("named"));
         }
     }
 }

@@ -37,5 +37,6 @@ public final class MethodHookTransformer
         InjectTransformer.patch(owner, mixin, method);
         CodeWriter code = new CodeWriter(hooked);
         code.insertBefore(Code.head(code), MethodUtil.invokeHook(CodeBuilder.detached(), owner, hooked, method, true).assemble(owner));
+        code.write();
     }
 }

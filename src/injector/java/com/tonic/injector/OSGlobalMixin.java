@@ -60,6 +60,7 @@ public final class OSGlobalMixin
             randomDat(code);
             mouseFlag(code);
             isHidden(code);
+            code.write();
         }
         StreamerNamePatch.patch(classFile);
     }

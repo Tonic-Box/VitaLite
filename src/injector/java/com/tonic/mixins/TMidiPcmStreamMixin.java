@@ -13,7 +13,6 @@ import com.tonic.injector.util.InjectionFailures;
 import com.tonic.yabr.util.Opcode;
 
 import java.util.List;
-import java.util.Map;
 
 @Mixin("MidiPcmStream")
 public class TMidiPcmStreamMixin {
@@ -34,7 +33,7 @@ public class TMidiPcmStreamMixin {
 
             Code.after(code, constructor, CodeBuilder.detached().goto_(MADE).label(PLAIN).invokespecial(PRIORITY_QUEUE, "<init>", "()V").label(MADE));
             Instruction plain = code.next(code.next(constructor));
-            code.insertAfter(dup, CodeBuilder.detached().externalLabel(PLAIN).invokestatic("com/tonic/Static", "isNoMusic", "()Z").ifne(PLAIN).assemble(Code.owner(code)), Map.of(PLAIN, plain));
+            code.insertAfter(dup, CodeBuilder.detached().externalLabel(PLAIN).invokestatic("com/tonic/Static", "isNoMusic", "()Z").ifne(PLAIN).assemble(Code.owner(code)).bindLabel(PLAIN, plain));
             return;
         }
         InjectionFailures.record("TMidiPcmStreamMixin: no PriorityQueue is made in the constructor");

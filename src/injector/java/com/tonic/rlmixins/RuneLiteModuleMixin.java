@@ -8,7 +8,7 @@ import com.tonic.injector.util.Annotations;
 import com.tonic.injector.util.Code;
 import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.MethodEntry;
-import com.tonic.yabr.util.Modifiers;
+import com.tonic.yabr.type.AccessFlags;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,7 +27,7 @@ public class RuneLiteModuleMixin
 
     private static void provide(ClassFile module, String name, String type, CodeBuilder body)
     {
-        MethodEntry provider = Code.define(module, Modifiers.PUBLIC, name, "(Lnet/runelite/api/Client;)L" + type + ";", body);
+        MethodEntry provider = Code.define(module, AccessFlags.ACC_PUBLIC, name, "(Lnet/runelite/api/Client;)L" + type + ";", body);
         Annotations.mark(provider, "Lcom/google/inject/Provides;", "Ljavax/inject/Singleton;");
     }
 

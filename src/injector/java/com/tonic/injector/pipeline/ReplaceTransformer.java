@@ -1,6 +1,5 @@
 package com.tonic.injector.pipeline;
 
-import com.tonic.yabr.analysis.CodeWriter;
 import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.injector.annotations.Replace;
 import com.tonic.injector.util.Annotations;
@@ -41,6 +40,6 @@ public final class ReplaceTransformer
         List<TypeDescriptor> passed = List.of(parameters).subList(0, hook.getArgumentTypes().length);
         CodeBuilder body = Code.forward(CodeBuilder.detached(), passed, passed, Code.firstParameterSlot(replaced));
         body.invokestatic(owner.getClassName(), method.getName(), method.getDesc());
-        new CodeWriter(replaced).replaceBody(body.return_(hook.getReturnType()).assemble(owner));
+        Code.setBody(replaced, body.return_(hook.getReturnType()));
     }
 }

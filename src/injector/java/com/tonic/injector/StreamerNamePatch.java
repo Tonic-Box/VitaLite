@@ -13,9 +13,9 @@ import com.tonic.injector.util.InjectionFailures;
 import com.tonic.injector.util.StreamerBridges;
 import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.AccessFlags;
 import com.tonic.yabr.type.TypeDescriptor;
 import com.tonic.util.MappingProvider;
-import com.tonic.yabr.util.Modifiers;
 import com.tonic.util.dto.JClass;
 import com.tonic.util.dto.JField;
 import com.tonic.util.dto.JMethod;
@@ -118,12 +118,13 @@ public final class StreamerNamePatch
                     continue;
                 }
                 bridge = BRIDGE + bridges.size();
-                Code.define(classFile, Modifiers.PUBLIC | Modifiers.STATIC, bridge, descriptor, bridge(draw, descriptor, drawMode));
+                Code.define(classFile, AccessFlags.ACC_PUBLIC | AccessFlags.ACC_STATIC, bridge, descriptor, bridge(draw, descriptor, drawMode));
                 bridges.put(key, bridge);
             }
             Code.replace(code, instruction, CodeBuilder.detached().invokestatic(classFile.getClassName(), bridge, descriptor));
         }
         InjectionFailures.require(draws > 0, "streamer name patch: no text draws in " + target.getName());
+        code.write();
         return code;
     }
 
@@ -143,6 +144,7 @@ public final class StreamerNamePatch
                 passed++;
             }
         }
+        loginScreen.write();
         InjectionFailures.require(passed > 0, "streamer name patch: the login screen does not read Strings.welcomeToRuneScape");
     }
 

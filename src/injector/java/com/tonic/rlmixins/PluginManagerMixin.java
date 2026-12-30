@@ -9,7 +9,6 @@ import com.tonic.yabr.util.Opcode;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 @Mixin("net/runelite/client/plugins/PluginManager")
 public class PluginManagerMixin {
@@ -77,7 +76,7 @@ public class PluginManagerMixin {
                     .swap()
                     .invokevirtual("java/lang/Class", "isAssignableFrom", "(Ljava/lang/Class;)Z")
                     .ifne("matched")
-                    .assemble(Code.owner(code)), Map.of("matched", matched));
+                    .assemble(Code.owner(code)).bindLabel("matched", matched));
             code.removeInstructions(List.of(ldc, code.next(ldc)));
         }
     }

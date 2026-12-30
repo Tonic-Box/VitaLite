@@ -10,7 +10,6 @@ import com.tonic.yabr.analysis.instruction.InvokeInsn;
 import com.tonic.yabr.analysis.instruction.MethodReturnInstruction;
 import com.tonic.yabr.analysis.instruction.NewObjectInstruction;
 import com.tonic.yabr.analysis.instruction.PutFieldInstruction;
-import com.tonic.yabr.analysis.instruction.WideIIncInstruction;
 import com.tonic.injector.annotations.At;
 import com.tonic.injector.annotations.AtTarget;
 import com.tonic.injector.annotations.Constant;
@@ -130,7 +129,7 @@ public final class InstructionMatcher
             case STORE:
                 return Code.isStore(instruction, (char) 0) && matchesLocal(instruction, pattern.local());
             case IINC:
-                return (instruction instanceof IIncInstruction || instruction instanceof WideIIncInstruction) && matchesLocal(instruction, pattern.local());
+                return instruction instanceof IIncInstruction && matchesLocal(instruction, pattern.local());
             case ARRAY_LOAD:
                 return opcode >= Opcode.IALOAD.getCode() && opcode <= Opcode.SALOAD.getCode();
             case ARRAY_STORE:

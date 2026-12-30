@@ -48,5 +48,6 @@ public final class DisableTransformer
         guard.pushDefault(returned).return_(returned).label(RUN);
         CodeWriter code = new CodeWriter(hooked);
         code.insertBefore(Code.head(code), guard.assemble(owner));
+        code.write();
     }
 }

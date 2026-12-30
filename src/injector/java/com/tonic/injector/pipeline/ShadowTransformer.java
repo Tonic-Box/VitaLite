@@ -14,9 +14,9 @@ import com.tonic.injector.util.TransformerUtil;
 import com.tonic.yabr.parser.ClassFile;
 import com.tonic.yabr.parser.FieldEntry;
 import com.tonic.yabr.parser.MethodEntry;
+import com.tonic.yabr.type.AccessFlags;
 import com.tonic.yabr.type.TypeDescriptor;
 import com.tonic.util.MappingProvider;
-import com.tonic.yabr.util.Modifiers;
 import com.tonic.util.dto.JClass;
 import com.tonic.util.dto.JField;
 
@@ -58,8 +58,8 @@ public final class  ShadowTransformer
         Number garbage = Mixins.isRuneLite(mixin) ? null : MappingProvider.getMethod(MappingProvider.getClass(targetName), shadow.value()).getGarbageValue();
         TypeDescriptor[] parameters = method.getTypeDescriptor().getArgumentTypes();
         TypeDescriptor[] realParameters = real.getTypeDescriptor().getArgumentTypes();
-        boolean realStatic = Modifiers.isStatic(real.getAccess());
-        boolean shadowStatic = Modifiers.isStatic(method.getAccess());
+        boolean realStatic = AccessFlags.isStatic(real.getAccess());
+        boolean shadowStatic = AccessFlags.isStatic(method.getAccess());
         boolean receiverFirst = realStatic && !shadowStatic && realParameters.length > 0 && owner.getClassName().equals(realParameters[0].getInternalName());
         boolean receiverParameter = !realStatic && shadowStatic && parameters.length > 0;
         int first = receiverFirst ? 1 : 0;
@@ -84,7 +84,7 @@ public final class  ShadowTransformer
             garbage(body, garbage, realParameters[realParameters.length - 1]);
         }
         Code.invoke(body, owner, real);
-        Code.define(site, method.getAccess() & ~Modifiers.ABSTRACT, method.getName(), method.getDesc(), result(body, real.getTypeDescriptor().getReturnType(), method.getTypeDescriptor().getReturnType()));
+        Code.define(site, method.getAccess() & ~AccessFlags.ACC_ABSTRACT, method.getName(), method.getDesc(), result(body, real.getTypeDescriptor().getReturnType(), method.getTypeDescriptor().getReturnType()));
     }
 
     /**
@@ -102,6 +102,7 @@ public final class  ShadowTransformer
             for (CodeWriter code : Code.bodies(mixin))
             {
                 redirect(code, mixin.getClassName(), field, real);
+                code.write();
             }
         }
         catch (RuntimeException e)
@@ -137,6 +138,7 @@ public final class  ShadowTransformer
                     Code.replace(code, instruction, access(CodeBuilder.detached(), instruction, mixin.getClassName(), name, field.getDesc()));
                 }
             }
+            code.write();
         }
     }
 
@@ -271,6 +273,6 @@ public final class  ShadowTransformer
         }
         CodeBuilder body = Code.forward(CodeBuilder.detached().aload(0), List.of(parameters), List.of(parameters), 1);
         Code.invoke(body, site, real);
-        Code.define(site, Modifiers.PUBLIC, method.getName(), method.getDesc(), result(body, real.getTypeDescriptor().getReturnType(), method.getTypeDescriptor().getReturnType()));
+        Code.define(site, AccessFlags.ACC_PUBLIC, method.getName(), method.getDesc(), result(body, real.getTypeDescriptor().getReturnType(), method.getTypeDescriptor().getReturnType()));
     }
 }

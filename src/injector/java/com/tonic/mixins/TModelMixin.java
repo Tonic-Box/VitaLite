@@ -1,6 +1,5 @@
 package com.tonic.mixins;
 
-import com.tonic.yabr.analysis.CodeWriter;
 import com.tonic.api.TModel;
 import com.tonic.yabr.builder.CodeBuilder;
 import com.tonic.injector.annotations.ClassMod;
@@ -52,7 +51,7 @@ public abstract class TModelMixin implements TModel
             MethodEntry method = model.getMethod(draw.getObfuscatedName(), draw.getDescriptor());
             if (method != null)
             {
-                Code.atStart(new CodeWriter(method), CodeBuilder.detached().invokestatic("com/tonic/services/SceneCache", "skipsFaces", "()Z").ifeq("fill").vreturn().label("fill"));
+                Code.prepend(method, CodeBuilder.detached().invokestatic("com/tonic/services/SceneCache", "skipsFaces", "()Z").ifeq("fill").vreturn().label("fill"));
             }
         }
     }

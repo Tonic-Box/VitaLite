@@ -66,6 +66,7 @@ public final class InsertTransformer
                 if (InjectionFailures.require(insert.raw(), hook + ": only a raw hook can leave at unset"))
                 {
                     edit(mixin, method, owner, List.of(code));
+                    code.write();
                     System.out.println("Successfully applied " + method.getName() + " to " + target.getName());
                 }
                 return;
@@ -88,6 +89,7 @@ public final class InsertTransformer
                     edit(mixin, method, owner, List.of(code, point));
                 }
             }
+            code.write();
             System.out.println("Successfully applied " + method.getName() + " at " + chosen.size() + " point(s) of " + target.getName());
         }
         catch (Exception | LinkageError e)
